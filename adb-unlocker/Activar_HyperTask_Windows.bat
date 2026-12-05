@@ -20,49 +20,41 @@ REM 1. Verificar si adb.exe existe en la carpeta actual o en el PATH
 if exist "%SCRIPT_DIR%adb.exe" (
     set "ADB_EXE=%SCRIPT_DIR%adb.exe"
     echo [OK] Se encontro adb.exe en la carpeta actual.
-) else (
-    where adb >nul 2>&1
-    if !errorlevel! equ 0 (
-        set "ADB_EXE=adb"
-        echo [OK] Se encontro adb en el PATH del sistema.
-    )
+    goto :ADB_READY
+)
+
+where adb >nul 2>&1
+if %errorlevel% equ 0 (
+    set "ADB_EXE=adb"
+    echo [OK] Se encontro adb en el PATH del sistema.
+    goto :ADB_READY
 )
 
 REM 2. Descargar Android Platform Tools automaticamente si adb.exe no existe
-if not defined ADB_EXE (
-    echo [INFO] adb.exe no encontrado. Descargando Android Platform Tools oficiales de Google...
-    echo        Origen: %PT_URL%
+echo [INFO] adb.exe no encontrado. Descargando Android Platform Tools oficiales de Google...
+echo        Origen: %PT_URL%
+echo.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference = 'Stop'; Invoke-WebRequest -Uri '%PT_URL%' -OutFile '%PT_ZIP%'; if (Test-Path '%PT_TMP%') { Remove-Item -Recurse -Force '%PT_TMP%' }; Expand-Archive -Path '%PT_ZIP%' -DestinationPath '%PT_TMP%' -Force; Copy-Item '%PT_TMP%\platform-tools\adb.exe' '%SCRIPT_DIR%' -Force; Copy-Item '%PT_TMP%\platform-tools\AdbWinApi.dll' '%SCRIPT_DIR%' -Force; Copy-Item '%PT_TMP%\platform-tools\AdbWinUsbApi.dll' '%SCRIPT_DIR%' -Force; Remove-Item -Force '%PT_ZIP%'; Remove-Item -Recurse -Force '%PT_TMP%'"
+
+if %errorlevel% neq 0 (
     echo.
-    powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-        "$ErrorActionPreference = 'Stop'; " ^
-        "Invoke-WebRequest -Uri '%PT_URL%' -OutFile '%PT_ZIP%'; " ^
-        "if (Test-Path '%PT_TMP%') { Remove-Item -Recurse -Force '%PT_TMP%' }; " ^
-        "Expand-Archive -Path '%PT_ZIP%' -DestinationPath '%PT_TMP%' -Force; " ^
-        "Copy-Item '%PT_TMP%\platform-tools\adb.exe' '%SCRIPT_DIR%' -Force; " ^
-        "Copy-Item '%PT_TMP%\platform-tools\AdbWinApi.dll' '%SCRIPT_DIR%' -Force; " ^
-        "Copy-Item '%PT_TMP%\platform-tools\AdbWinUsbApi.dll' '%SCRIPT_DIR%' -Force; " ^
-        "Remove-Item -Force '%PT_ZIP%'; " ^
-        "Remove-Item -Recurse -Force '%PT_TMP%'"
-
-    if !errorlevel! neq 0 (
-        echo.
-        echo [ERROR] No se pudo descargar o extraer adb.exe automaticamente.
-        echo         Verifica tu conexion a Internet e intentalo de nuevo.
-        echo.
-        pause
-        exit /b 1
-    )
-
-    if exist "%SCRIPT_DIR%adb.exe" (
-        set "ADB_EXE=%SCRIPT_DIR%adb.exe"
-        echo [OK] adb.exe, AdbWinApi.dll y AdbWinUsbApi.dll listos. Archivo .zip temporal eliminado.
-    ) else (
-        echo [ERROR] No se encontro adb.exe tras la extraccion.
-        pause
-        exit /b 1
-    )
+    echo [ERROR] No se pudo descargar o extraer adb.exe automaticamente.
+    echo         Verifica tu conexion a Internet e intentalo de nuevo.
+    echo.
+    pause
+    exit /b 1
 )
 
+if exist "%SCRIPT_DIR%adb.exe" (
+    set "ADB_EXE=%SCRIPT_DIR%adb.exe"
+    echo [OK] adb.exe, AdbWinApi.dll y AdbWinUsbApi.dll listos. Archivo .zip temporal eliminado.
+) else (
+    echo [ERROR] No se encontro adb.exe tras la extraccion.
+    pause
+    exit /b 1
+)
+
+:ADB_READY
 echo.
 echo ----------------------------------------------------------------------------
 echo   PREPARACION OBLIGATORIA EN TU TELEFONO HYPEROS:
@@ -82,9 +74,9 @@ echo [PASO 1/5] Buscando dispositivos Android conectados...
 echo.
 
 "%ADB_EXE%" get-state >nul 2>&1
-if !errorlevel! neq 0 (
+if %errorlevel% neq 0 (
     echo [ERROR] No se detecto ningun dispositivo autorizado.
-    echo         - Revisa el cable USB (usa modo Transferencia de archivos).
+    echo         - Revisa el cable USB y usa modo Transferencia de archivos.
     echo         - Acepta la ventana "Permitir depuracion USB" en la pantalla del telefono.
     echo.
     pause
@@ -100,7 +92,7 @@ if !errorlevel! equ 0 (
 ) else (
     echo   [ERROR] Fallo al conceder WRITE_SECURE_SETTINGS.
     echo           Asegurate de activar "Depuracion USB (Ajustes de seguridad)" en HyperOS
-    echo           y de tener instalada la app HyperTask (%PKG%).
+    echo           y de tener instalada la app HyperTask [%PKG%].
     set /a ERRORS+=1
 )
 
@@ -138,14 +130,14 @@ if !errorlevel! equ 0 (
 echo.
 echo ============================================================================
 if !ERRORS! equ 0 (
-    echo   [EXITO] Modo Avanzado ADB activado correctamente para HyperTask!
+    echo   [EXITO] Modo Avanzado ADB activado correctamente para HyperTask.
     echo   Abre HyperTask ^> pestana Monitor y toca "Comprobar permisos".
     echo   Los permisos se mantienen aunque reinicies el telefono.
 ) else (
     echo   [ATENCION] Se detectaron !ERRORS! errores durante la configuracion.
     echo   En HyperOS verifica especialmente:
     echo     1. "Depuracion USB (Ajustes de seguridad)" activada en Opciones de desarrollador.
-    echo     2. HyperTask instalada (%PKG%).
+    echo     2. HyperTask instalada [%PKG%].
     echo     3. Sesion de cuenta Mi iniciada si HyperOS la solicita para habilitar ajustes de seguridad.
 )
 echo ============================================================================

@@ -1,0 +1,634 @@
+<resources>
+    <string name="app_name">HyperTask</string>
+    <string name="app_tagline">Rutinas y Atajos para HyperOS 4.0.3.0</string>
+    <string name="nav_routines">Rutinas</string>
+    <string name="nav_studio">Estudio</string>
+    <string name="nav_monitor">Monitor</string>
+
+    <string name="engine_channel_name">Motor de Rutinas HyperTask</string>
+    <string name="engine_channel_desc">Mantiene activos los disparadores locales de batería, Wi-Fi, Bluetooth y horario.</string>
+    <string name="alerts_channel_name">Alertas de Automatización</string>
+    <string name="alerts_channel_desc">Notificaciones generadas por tus bloques de rutina.</string>
+    <string name="engine_notification_title">Motor HyperTask activo</string>
+    <string name="engine_notification_text">Supervisando disparadores locales en HyperOS</string>
+
+    <string name="logic_all_label">Todas las condiciones (Y)</string>
+    <string name="logic_all_badge">Y</string>
+    <string name="logic_any_label">Cualquier condición (O)</string>
+    <string name="logic_any_badge">O</string>
+    <string name="logic_chip_prefix">Lógica %1$s</string>
+
+    <string name="trigger_time_title">Hora y Días</string>
+    <string name="trigger_time_cat">Tiempo</string>
+    <string name="trigger_time_desc">Activa la rutina en una franja horaria y días específicos</string>
+
+    <string name="trigger_location_title">Ubicación GPS</string>
+    <string name="trigger_location_cat">Ubicación</string>
+    <string name="trigger_location_desc">Al entrar o salir de un radio geográfico configurado</string>
+
+    <string name="trigger_wifi_title">Red Wi-Fi</string>
+    <string name="trigger_wifi_cat">Conectividad</string>
+    <string name="trigger_wifi_desc">Al conectarse o desconectarse de un SSID o cualquier Wi-Fi</string>
+
+    <string name="trigger_bt_title">Bluetooth</string>
+    <string name="trigger_bt_cat">Conectividad</string>
+    <string name="trigger_bt_desc">Al conectar un dispositivo BT emparejado o activar BT</string>
+
+    <string name="trigger_battery_title">Nivel de Batería</string>
+    <string name="trigger_battery_cat">Energía</string>
+    <string name="trigger_battery_desc">Cuando la carga sube o baja de un porcentaje umbral</string>
+
+    <string name="trigger_charging_title">Estado de Carga</string>
+    <string name="trigger_charging_cat">Energía</string>
+    <string name="trigger_charging_desc">Cuando el cargador está conectado o desconectado</string>
+
+    <string name="trigger_device_state_title">Estado HyperOS</string>
+    <string name="trigger_device_state_cat">Sistema</string>
+    <string name="trigger_device_state_desc">Modo ahorro, modo oscuro, timbre o pantalla activa</string>
+
+    <string name="device_state_power_save">Ahorro de batería activo</string>
+    <string name="device_state_dark_mode">Modo oscuro activo</string>
+    <string name="device_state_silent_vibrate">Modo silencio o vibración</string>
+    <string name="device_state_screen_on">Pantalla encendida / en uso</string>
+
+    <string name="action_notification_title">Alerta HyperOS</string>
+    <string name="action_notification_cat">Avisos</string>
+    <string name="action_notification_desc">Muestra una notificación personalizada en el sistema</string>
+
+    <string name="action_ringer_title">Modo de Sonido</string>
+    <string name="action_ringer_cat">Audio</string>
+    <string name="action_ringer_desc">Cambia entre timbre Normal, Vibración o Silencio</string>
+
+    <string name="action_volume_title">Ajustar Volumen</string>
+    <string name="action_volume_cat">Audio</string>
+    <string name="action_volume_desc">Establece el volumen multimedia, alarma o tono</string>
+
+    <string name="action_flashlight_title">Linterna / Flash</string>
+    <string name="action_flashlight_cat">Hardware</string>
+    <string name="action_flashlight_desc">Enciende o apaga el flash LED del dispositivo</string>
+
+    <string name="action_vibrate_title">Vibración Háptica</string>
+    <string name="action_vibrate_cat">Hardware</string>
+    <string name="action_vibrate_desc">Emite un patrón táctil en el motor háptico</string>
+
+    <string name="action_launch_app_title">Abrir Aplicación</string>
+    <string name="action_launch_app_cat">Apps</string>
+    <string name="action_launch_app_desc">Lanza directamente una app instalada en tu teléfono</string>
+
+    <string name="action_speak_title">Leer en Voz Alta</string>
+    <string name="action_speak_cat">Voz</string>
+    <string name="action_speak_desc">Anuncia un mensaje con el sintetizador de voz</string>
+
+    <string name="action_panel_title">Panel de Sistema</string>
+    <string name="action_panel_cat">HyperOS</string>
+    <string name="action_panel_desc">Abre el panel rápido de Wi-Fi, Bluetooth o Energía</string>
+
+    <string name="action_hyper_profile_title">Perfil HyperOS</string>
+    <string name="action_hyper_profile_cat">HyperOS</string>
+    <string name="action_hyper_profile_desc">Aplica un ajuste combinado (Noche, Juego, Ahorro, Trabajo)</string>
+
+    <string name="action_delay_title">Esperar</string>
+    <string name="action_delay_cat">Control</string>
+    <string name="action_delay_desc">Pausa el flujo unos segundos antes del siguiente bloque</string>
+
+    <string name="ringer_normal">Normal</string>
+    <string name="ringer_vibrate">Vibración</string>
+    <string name="ringer_silent">Silencio</string>
+
+    <string name="stream_music">Multimedia</string>
+    <string name="stream_alarm">Alarma</string>
+    <string name="stream_ring">Llamadas</string>
+
+    <string name="vibrate_short">Pulso corto</string>
+    <string name="vibrate_double">Doble toque</string>
+    <string name="vibrate_heartbeat">Latido HyperOS</string>
+
+    <string name="panel_wifi">Panel Wi-Fi</string>
+    <string name="panel_bluetooth">Ajustes Bluetooth</string>
+    <string name="panel_battery">Ahorro y Batería</string>
+    <string name="panel_display">Pantalla y Brillo</string>
+
+    <string name="profile_night">Modo Noche</string>
+    <string name="profile_gaming">Modo Gaming</string>
+    <string name="profile_saver">Ahorro Máximo</string>
+    <string name="profile_work">Modo Enfoque</string>
+
+    <string name="summary_all_days">Todos los días</string>
+    <string name="summary_n_days">%1$d días</string>
+    <string name="summary_time_window">%1$s – %2$s · %3$s</string>
+    <string name="summary_enter_prefix">Al llegar a</string>
+    <string name="summary_exit_prefix">Al salir de</string>
+    <string name="summary_location_no_coords">%1$s %2$s (Sin coordenadas)</string>
+    <string name="summary_location_coords">%1$s %2$s (%3$dm)</string>
+    <string name="summary_wifi_connected">Conectado a</string>
+    <string name="summary_wifi_disconnected">Desconectado de</string>
+    <string name="summary_wifi_any">cualquier red Wi-Fi</string>
+    <string name="summary_bt_connected">Conectado a</string>
+    <string name="summary_bt_disconnected">Sin conexión con</string>
+    <string name="summary_bt_any">cualquier dispositivo BT</string>
+    <string name="summary_battery_below">Menor o igual a</string>
+    <string name="summary_battery_above">Mayor o igual a</string>
+    <string name="summary_battery_format">Batería %1$s %2$d%%</string>
+    <string name="summary_charging_on">Cargador conectado</string>
+    <string name="summary_charging_off">Usando batería</string>
+
+    <string name="summary_action_ringer">Sonido → %1$s</string>
+    <string name="summary_action_volume">%1$s al %2$d%%</string>
+    <string name="summary_action_flash_on">Encender linterna</string>
+    <string name="summary_action_flash_off">Apagar linterna</string>
+    <string name="summary_action_vibrate">Vibración: %1$s</string>
+    <string name="summary_action_launch_pick">Elegir aplicación…</string>
+    <string name="summary_action_launch_app">Abrir %1$s</string>
+    <string name="summary_action_speak">Decir: \"%1$s\"</string>
+    <string name="summary_action_panel">Abrir %1$s</string>
+    <string name="summary_action_profile">Aplicar %1$s</string>
+    <string name="summary_action_delay">Esperar %1$d s</string>
+
+    <string name="default_routine_name">Nueva Rutina HyperOS</string>
+    <string name="default_routine_fallback">Rutina HyperOS</string>
+    <string name="default_zone_name">Mi Zona</string>
+    <string name="default_notif_message">Rutina ejecutada correctamente</string>
+    <string name="default_select_app">Seleccionar app</string>
+    <string name="default_speech_text">Rutina HyperTask activada</string>
+
+    <string name="tpl_night_title">Modo Noche HyperOS</string>
+    <string name="tpl_night_subtitle">23:00–07:00 + Cargando → Silencio y perfil nocturno</string>
+    <string name="tpl_night_notif_title">Buenas noches</string>
+    <string name="tpl_night_notif_msg">Modo Noche HyperOS activado automáticamente.</string>
+
+    <string name="tpl_battery_title">Ahorro Extremo &lt;20%</string>
+    <string name="tpl_battery_subtitle">Batería ≤ 20% → Apagar linterna, vibrar y alertar</string>
+    <string name="tpl_battery_notif_title">Batería baja (20%)</string>
+    <string name="tpl_battery_notif_msg">Perfil Ahorro HyperOS aplicado.</string>
+
+    <string name="tpl_bt_title">Audio Bluetooth</string>
+    <string name="tpl_bt_subtitle">Al conectar BT → Subir multimedia al 80% y vibración</string>
+    <string name="tpl_bt_notif_title">Audio Bluetooth listo</string>
+    <string name="tpl_bt_notif_msg">Volumen multimedia ajustado al 80%.</string>
+
+    <string name="tpl_home_title">Llegada a Casa</string>
+    <string name="tpl_home_subtitle">Wi-Fi conectado → Timbre normal y bienvenida por voz</string>
+    <string name="tpl_home_speech">Bienvenido a casa. Modo normal activado.</string>
+
+    <string name="hero_banner_cd">Banner de automatización HyperTask</string>
+    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d activas</string>
+    <string name="hero_engine_on">Motor 24/7 ON</string>
+    <string name="hero_engine_manual">Manual</string>
+    <string name="hero_subtitle">Atajos inteligentes y bloques arrastrables para tu dispositivo</string>
+    <string name="btn_create_routine">Crear rutina</string>
+    <string name="btn_evaluate_now">Evaluar ahora</string>
+    <string name="telemetry_wifi_connected">Wi-Fi conectado</string>
+    <string name="telemetry_wifi_active">Wi-Fi activo</string>
+    <string name="telemetry_wifi_off">Wi-Fi off</string>
+    <string name="telemetry_label_network">Red</string>
+    <string name="telemetry_label_bluetooth">Bluetooth</string>
+    <string name="telemetry_bt_paired">%1$d vinc.</string>
+    <string name="telemetry_bt_off">BT off</string>
+    <string name="telemetry_label_clock">Reloj</string>
+    <string name="charging_ac">Corriente AC</string>
+    <string name="charging_usb">USB</string>
+    <string name="charging_wireless">Inalámbrica</string>
+    <string name="charging_active">Cargando</string>
+    <string name="charging_battery">Batería</string>
+    <string name="section_templates">Plantillas rápidas HyperOS</string>
+    <string name="templates_hint">1 toque para añadir</string>
+    <string name="btn_use">Usar</string>
+    <string name="btn_edit">Editar</string>
+    <string name="section_your_routines">Tus rutinas (%1$d)</string>
+    <string name="routines_edit_hint">Toca una tarjeta para editar bloques</string>
+    <string name="empty_illustration_cd">Ilustración de bloques modulares</string>
+    <string name="empty_routines_title">Aún no tienes rutinas creadas</string>
+    <string name="empty_routines_desc">Abre el Estudio para arrastrar bloques de Ubicación, Hora, Wi-Fi o Bluetooth, o instala una plantilla arriba.</string>
+    <string name="btn_open_studio">Abrir Estudio Drag &amp; Drop</string>
+    <string name="routine_meta_executed">Ejecutada %1$dx · Última %2$s</string>
+    <string name="routine_meta_counts">%1$d condiciones · %2$d acciones</string>
+    <string name="chip_if_prefix">SI: %1$s</string>
+    <string name="btn_run_now">Ejecutar ahora</string>
+    <string name="cd_delete_routine">Eliminar rutina</string>
+    <string name="cd_new_routine">Nueva rutina</string>
+
+    <string name="studio_title">Estudio de Bloques</string>
+    <string name="btn_test">Probar</string>
+    <string name="btn_testing">Probando…</string>
+    <string name="btn_save">Guardar</string>
+    <string name="label_routine_name">Nombre de la rutina</string>
+    <string name="badge_if">SI</string>
+    <string name="zone_if_title">Cuando se cumpla (%1$s)</string>
+    <string name="drop_here_hint">¡Suelta aquí para conectar!</string>
+    <string name="empty_if_drop">Suelta el bloque aquí para añadir condición</string>
+    <string name="empty_if_idle">Arrastra o toca bloques de condición abajo para empezar</string>
+    <string name="flow_bridge_label">▼  ENTONCES EJECUTAR EN ORDEN  ▼</string>
+    <string name="badge_then">ENTONCES</string>
+    <string name="zone_then_title">Secuencia de acciones (%1$d)</string>
+    <string name="empty_then_drop">Suelta aquí para encadenar esta acción</string>
+    <string name="empty_then_idle">Arrastra o toca bloques de acción para construir la secuencia</string>
+    <string name="connector_then">LUEGO</string>
+    <string name="cd_reorder_block">Mantén pulsado para reordenar bloque</string>
+    <string name="cd_configure_block">Configurar bloque</string>
+    <string name="cd_remove_block">Quitar bloque</string>
+    <string name="palette_title">Paleta de Bloques</string>
+    <string name="palette_hint">Arrastra al lienzo o toca +</string>
+    <string name="palette_conditions">Condiciones (SI)</string>
+    <string name="palette_actions">Acciones (ENTONCES)</string>
+    <string name="cd_add_block">Añadir %1$s</string>
+
+    <string name="btn_save_block">Guardar bloque</string>
+    <string name="btn_save_action">Guardar acción</string>
+    <string name="time_start">Inicio</string>
+    <string name="time_end">Fin</string>
+    <string name="active_days">Días activos</string>
+    <string name="cd_dec_hour">Restar hora</string>
+    <string name="cd_inc_hour">Sumar hora</string>
+    <string name="day_mon">L</string>
+    <string name="day_tue">M</string>
+    <string name="day_wed">X</string>
+    <string name="day_thu">J</string>
+    <string name="day_fri">V</string>
+    <string name="day_sat">S</string>
+    <string name="day_sun">D</string>
+    <string name="label_zone_name">Nombre de la zona (ej. Casa, Oficina)</string>
+    <string name="chip_on_enter">Al llegar</string>
+    <string name="chip_on_exit">Al salir</string>
+    <string name="detection_radius">Radio de detección: %1$d m</string>
+    <string name="coords_none">Sin coordenadas fijadas</string>
+    <string name="coords_label">Coordenadas: %1$s</string>
+    <string name="btn_capturing_gps">Obteniendo señal GPS…</string>
+    <string name="btn_capture_gps">Capturar ubicación actual</string>
+    <string name="chip_wifi_connected">Conectado a Wi-Fi</string>
+    <string name="chip_wifi_disconnected">Desconectado</string>
+    <string name="label_wifi_ssid">Nombre de red SSID (vacío = cualquiera)</string>
+    <string name="btn_use_current_wifi">Usar Wi-Fi actual: %1$s</string>
+    <string name="chip_bt_connect">Al conectar</string>
+    <string name="chip_bt_disconnect">Al desconectar</string>
+    <string name="btn_grant_bt_perm">Conceder permiso Bluetooth para ver emparejados</string>
+    <string name="paired_devices_title">Dispositivos emparejados</string>
+    <string name="any_bt_device">Cualquier dispositivo Bluetooth</string>
+    <string name="label_bt_device_name">Nombre del dispositivo (vacío = cualquiera)</string>
+    <string name="chip_battery_below">Menor o igual que</string>
+    <string name="chip_battery_above">Mayor o igual que</string>
+    <string name="battery_threshold_label">Umbral: %1$d%%</string>
+    <string name="chip_charger_connected">Cargador conectado</string>
+    <string name="chip_charger_disconnected">Desconectado (Batería)</string>
+    <string name="label_notif_title">Título de la alerta</string>
+    <string name="label_notif_msg">Mensaje</string>
+    <string name="btn_open_dnd_settings">Abrir permiso No Molestar (para Silencio total)</string>
+    <string name="target_volume_label">Volumen objetivo: %1$d%%</string>
+    <string name="chip_flash_on">Encender Flash</string>
+    <string name="chip_flash_off">Apagar Flash</string>
+    <string name="label_search_app">Buscar aplicación instalada</string>
+    <string name="cd_selected">Seleccionado</string>
+    <string name="label_speech_phrase">Frase para leer en voz alta</string>
+    <string name="pause_duration_label">Duración de pausa: %1$d s</string>
+
+    <string name="engine_card_title">Motor HyperTask 24/7</string>
+    <string name="engine_card_desc">Supervisa eventos de batería, cargador, Wi-Fi, Bluetooth y horario en segundo plano</string>
+    <string name="sensors_card_title">Sensores del dispositivo en vivo</string>
+    <string name="cd_refresh_sensors">Actualizar sensores</string>
+    <string name="sensor_power_title">Energía y Batería</string>
+    <string name="sensor_power_value">%1$d%% · %2$s</string>
+    <string name="sensor_wifi_title">Red Wi-Fi</string>
+    <string name="sensor_wifi_ssid">Conectado a \"%1$s\"</string>
+    <string name="sensor_wifi_no_ssid">Wi-Fi conectado (concede Ubicación para ver SSID)</string>
+    <string name="sensor_wifi_enabled">Activado, sin red</string>
+    <string name="sensor_wifi_off">Desactivado</string>
+    <string name="sensor_bt_title">Bluetooth</string>
+    <string name="sensor_bt_on">Activo · %1$d dispositivos vinculados</string>
+    <string name="sensor_bt_off">Desactivado</string>
+    <string name="sensor_location_title">Ubicación GPS</string>
+    <string name="sensor_location_waiting">Permiso activo · Esperando fijación GPS</string>
+    <string name="sensor_location_pending">Permiso de ubicación pendiente</string>
+    <string name="sensor_hyperos_title">Estado HyperOS</string>
+    <string name="sensor_hyperos_value">Timbre: %1$s · Ahorro: %2$s · Oscuro: %3$s</string>
+    <string name="bool_yes">Sí</string>
+    <string name="bool_no">No</string>
+    <string name="btn_grant_sensor_perms">Conceder permisos de Ubicación, BT y Alertas</string>
+    <string name="backup_card_title">Respaldo de rutinas (JSON)</string>
+    <string name="btn_export">Exportar</string>
+    <string name="btn_import">Importar</string>
+    <string name="logs_title">Historial de ejecución (%1$d)</string>
+    <string name="cd_clear_logs">Limpiar historial</string>
+    <string name="logs_empty">Todavía no hay ejecuciones registradas. Prueba o ejecuta una rutina para ver la traza aquí.</string>
+
+    <string name="msg_backup_exported">Copia de seguridad exportada correctamente</string>
+    <string name="msg_backup_save_error">No se pudo guardar el archivo</string>
+    <string name="msg_backup_read_error">No se pudo leer el archivo JSON</string>
+    <string name="msg_template_added">Plantilla \"%1$s\" añadida a tus rutinas</string>
+    <string name="msg_need_blocks">Añade al menos 1 condición (SI) y 1 acción (ENTONCES)</string>
+    <string name="msg_routine_saved">Rutina \"%1$s\" guardada</string>
+    <string name="msg_need_action_test">Añade al menos una acción para probar el flujo</string>
+    <string name="msg_test_completed">Prueba completada: %1$s</string>
+    <string name="msg_routine_deleted">Rutina \"%1$s\" eliminada</string>
+    <string name="msg_engine_enabled">Motor en segundo plano activado</string>
+    <string name="msg_engine_disabled">Motor en segundo plano detenido</string>
+    <string name="msg_eval_triggered">Se activaron %1$d rutinas cuyas condiciones se cumplen ahora</string>
+    <string name="msg_eval_none">Condiciones evaluadas: ninguna rutina activa cumple ahora</string>
+    <string name="msg_logs_cleared">Historial de ejecuciones limpiado</string>
+    <string name="msg_invalid_json">El archivo no contiene rutinas válidas de HyperTask</string>
+    <string name="msg_imported_count">Importadas %1$d rutinas correctamente</string>
+    <string name="msg_need_location_perm">Concede el permiso de ubicación para capturar coordenadas</string>
+    <string name="msg_location_unavailable">Servicio de ubicación no disponible</string>
+    <string name="msg_enable_gps">Activa el GPS en tu dispositivo para capturar la zona</string>
+    <string name="msg_coords_set">Coordenadas fijadas: %1$s, %2$s</string>
+    <string name="msg_gps_retry">No se pudo obtener señal GPS aún; intenta de nuevo</string>
+
+    <string name="exec_no_actions">Sin bloques de acción configurados</string>
+    <string name="exec_app_bg_skipped">App omitida en segundo plano (%1$s)</string>
+    <string name="exec_panel_bg_skipped">Panel omitido en segundo plano (%1$s)</string>
+    <string name="exec_delay">Pausa %1$ds</string>
+    <string name="exec_notif_missing_perm">Notificación omitida (falta permiso)</string>
+    <string name="exec_notif_sent">Alerta enviada</string>
+    <string name="exec_ringer_dnd_fallback">Vibración (requiere permiso No Molestar para silencio total)</string>
+    <string name="exec_ringer_no_perm">Sin permiso de política de sonido</string>
+    <string name="exec_ringer_set">Sonido: %1$s</string>
+    <string name="exec_ringer_error">Aviso: No se pudo cambiar timbre</string>
+    <string name="exec_volume_set">%1$s al %2$d%%</string>
+    <string name="exec_volume_error">Aviso: Volumen bloqueado por No Molestar</string>
+    <string name="exec_flash_unavailable">Flash no disponible</string>
+    <string name="exec_flash_no_hw">Hardware de linterna no detectado</string>
+    <string name="exec_flash_on">Linterna encendida</string>
+    <string name="exec_flash_off">Linterna apagada</string>
+    <string name="exec_flash_error">Linterna no disponible en este dispositivo</string>
+    <string name="exec_vibrate_no_hw">Motor háptico no disponible</string>
+    <string name="exec_vibrate_done">Vibración: %1$s</string>
+    <string name="exec_app_none">App no seleccionada</string>
+    <string name="exec_app_not_found">No se encontró %1$s</string>
+    <string name="exec_app_opened">Abriendo %1$s</string>
+    <string name="exec_tts_empty">Texto de voz vacío</string>
+    <string name="exec_tts_init">Sintetizador TTS inicializándose</string>
+    <string name="exec_tts_spoken">Voz: \"%1$s\"</string>
+    <string name="exec_panel_opened">Abierto %1$s</string>
+    <string name="exec_panel_unsupported">Panel no compatible</string>
+    <string name="exec_profile_night">Perfil Noche HyperOS</string>
+    <string name="exec_profile_gaming">Perfil Gaming HyperOS</string>
+    <string name="exec_profile_saver">Perfil Ahorro HyperOS</string>
+    <string name="exec_profile_work">Perfil Enfoque HyperOS</string>
+
+    <string name="src_manual">Ejecución manual</string>
+    <string name="src_manual_check">Comprobación manual</string>
+    <string name="src_auto_eval">Evaluación automática</string>
+    <string name="src_charger_on">Cargador conectado</string>
+    <string name="src_charger_off">Cargador desconectado</string>
+    <string name="src_battery_change">Cambio de batería</string>
+    <string name="src_system_event">Evento del sistema</string>
+    <string name="src_event_prefix">Evento: %1$s</string>
+    <!-- Estudio y Categorías -->
+    <string name="notif_listener_label">Disparador de Notificaciones HyperTask</string>
+    <string name="studio_counts_badge">%1$d SI · %2$d ENTONCES</string>
+    <string name="label_tag_color">Color de etiqueta</string>
+    <string name="label_condition_logic">Lógica de condiciones</string>
+    <string name="btn_expand_palette">Expandir</string>
+    <string name="btn_collapse_palette">Contraer</string>
+    <string name="palette_search_placeholder">Buscar condición o acción…</string>
+    <string name="cd_clear_search">Borrar búsqueda</string>
+    <string name="palette_no_results">No se encontraron bloques</string>
+
+    <string name="cat_all">Todas</string>
+    <string name="cat_connectivity">Conectividad</string>
+    <string name="cat_audio">Audio y Media</string>
+    <string name="cat_device">Dispositivo</string>
+    <string name="cat_time_location">Tiempo y Lugar</string>
+    <string name="cat_apps_system">Apps y Alertas</string>
+    <string name="cat_display">Pantalla</string>
+    <string name="cat_sound_media">Sonido y Media</string>
+    <string name="cat_utilities">Utilidades</string>
+    <string name="cat_system">Sistema</string>
+
+    <!-- Nuevas Condiciones -->
+    <string name="trigger_hotspot_title">Punto de Acceso</string>
+    <string name="trigger_hotspot_desc">Cuando el Hotspot Wi-Fi está encendido o apagado</string>
+    <string name="trigger_mobile_data_title">Datos Móviles</string>
+    <string name="trigger_mobile_data_desc">Cuando los datos están activos, apagados o en 4G / 5G</string>
+    <string name="trigger_airplane_title">Modo Avión</string>
+    <string name="trigger_airplane_desc">Cuando el Modo Avión está activado o desactivado</string>
+    <string name="trigger_vpn_title">VPN Activa</string>
+    <string name="trigger_vpn_desc">Cuando hay una VPN conectada o desconectada</string>
+    <string name="trigger_nfc_title">Estado NFC</string>
+    <string name="trigger_nfc_desc">Cuando el chip NFC está activado o desactivado</string>
+    <string name="trigger_headset_title">Auriculares Cable</string>
+    <string name="trigger_headset_desc">Al conectar o desconectar auriculares por cable o USB-C</string>
+    <string name="trigger_media_play_title">Reproducción Media</string>
+    <string name="trigger_media_play_desc">Cuando hay música o audio reproduciéndose o en pausa</string>
+    <string name="trigger_screen_title">Estado de Pantalla</string>
+    <string name="trigger_screen_desc">Cuando la pantalla está encendida, apagada o desbloqueada</string>
+    <string name="trigger_orientation_title">Orientación</string>
+    <string name="trigger_orientation_desc">Cuando el teléfono está en vertical u horizontal</string>
+    <string name="trigger_brightness_title">Nivel de Brillo</string>
+    <string name="trigger_brightness_desc">Cuando el brillo de pantalla supera o baja de un porcentaje</string>
+    <string name="trigger_app_event_title">App Abierta / Cerrada</string>
+    <string name="trigger_app_event_desc">Al abrir o cerrar una aplicación específica</string>
+    <string name="trigger_notif_recv_title">Notificación Recibida</string>
+    <string name="trigger_notif_recv_desc">Al recibir una notificación de una app o con palabra clave</string>
+
+    <!-- Opciones y Resúmenes de Condiciones -->
+    <string name="device_state_dnd">No Molestar activo</string>
+    <string name="charging_target_any">Cualquier cargador</string>
+    <string name="charging_target_wired">Carga por cable (AC/USB)</string>
+    <string name="charging_target_wireless">Carga inalámbrica</string>
+    <string name="charging_target_off">Desconectado (Batería)</string>
+    <string name="mobile_data_on">Datos móviles ON</string>
+    <string name="mobile_data_off">Datos móviles OFF</string>
+    <string name="mobile_data_4g">Red 4G / LTE</string>
+    <string name="mobile_data_5g">Red 5G NR</string>
+    <string name="screen_mode_on">Pantalla encendida</string>
+    <string name="screen_mode_off">Pantalla apagada</string>
+    <string name="screen_mode_unlocked">Teléfono desbloqueado</string>
+    <string name="orientation_portrait">Vertical</string>
+    <string name="orientation_landscape">Horizontal</string>
+    <string name="app_event_opened">Al abrir app</string>
+    <string name="app_event_closed">Al cerrar app</string>
+    <string name="any_app">Cualquier app</string>
+    <string name="brightness_threshold_label">Umbral de brillo: %1$d%%</string>
+    <string name="label_notif_keyword">Palabra clave (vacío = cualquiera)</string>
+    <string name="btn_grant_phone_perm">Conceder permiso de red para detectar 4G/5G</string>
+    <string name="btn_grant_usage_access">Activar Acceso de Uso para detectar apps abiertas</string>
+    <string name="btn_grant_notif_listener">Activar Acceso a Notificaciones para este bloque</string>
+
+    <string name="summary_hotspot_on">Hotspot encendido</string>
+    <string name="summary_hotspot_off">Hotspot apagado</string>
+    <string name="summary_airplane_on">Modo Avión activado</string>
+    <string name="summary_airplane_off">Modo Avión desactivado</string>
+    <string name="summary_vpn_on">VPN conectada</string>
+    <string name="summary_vpn_off">VPN desconectada</string>
+    <string name="summary_nfc_on">NFC activado</string>
+    <string name="summary_nfc_off">NFC desactivado</string>
+    <string name="summary_headset_on">Auriculares conectados</string>
+    <string name="summary_headset_off">Auriculares desconectados</string>
+    <string name="summary_media_playing">Multimedia reproduciéndose</string>
+    <string name="summary_media_paused">Multimedia en pausa</string>
+    <string name="summary_brightness_format">Brillo %1$s %2$d%%</string>
+    <string name="summary_app_opened">Al abrir %1$s</string>
+    <string name="summary_app_closed">Al cerrar %1$s</string>
+    <string name="summary_notif_from_app">Notificación de %1$s</string>
+    <string name="summary_notif_keyword">Notificación (%1$s): \"%2$s\"</string>
+
+    <!-- Nuevas Acciones -->
+    <string name="action_hotspot_title">Punto de Acceso</string>
+    <string name="action_hotspot_desc">Activar Hotspot o abrir panel rápido de anclaje</string>
+    <string name="action_wifi_title">Alternar Wi-Fi</string>
+    <string name="action_wifi_desc">Encender/apagar Wi-Fi o abrir panel rápido de Wi-Fi</string>
+    <string name="action_bt_title">Alternar Bluetooth</string>
+    <string name="action_bt_desc">Encender/apagar Bluetooth o abrir ajustes de Bluetooth</string>
+    <string name="action_brightness_title">Brillo de Pantalla</string>
+    <string name="action_brightness_desc">Ajustar brillo exacto o activar brillo automático</string>
+    <string name="action_timeout_title">Espera de Pantalla</string>
+    <string name="action_timeout_desc">Cambiar el tiempo de suspensión de la pantalla</string>
+    <string name="action_dark_mode_title">Modo Oscuro</string>
+    <string name="action_dark_mode_desc">Alternar Modo Oscuro o abrir tema de pantalla HyperOS</string>
+    <string name="action_reading_mode_title">Modo Lectura / Luz</string>
+    <string name="action_reading_mode_desc">Abrir Modo Lectura / Luz nocturna de HyperOS</string>
+    <string name="action_rotation_title">Rotación Pantalla</string>
+    <string name="action_rotation_desc">Bloquear vertical, horizontal o activar auto-rotación</string>
+    <string name="action_media_ctrl_title">Control Multimedia</string>
+    <string name="action_media_ctrl_desc">Reproducir/Pausar, siguiente pista, anterior o detener</string>
+    <string name="action_dnd_title">Modo No Molestar</string>
+    <string name="action_dnd_desc">Activar silencio total, prioridad, alarmas o desactivar</string>
+    <string name="action_open_url_title">Abrir URL</string>
+    <string name="action_open_url_desc">Abrir un enlace web en el navegador predeterminado</string>
+    <string name="action_clipboard_title">Copiar Portapapeles</string>
+    <string name="action_clipboard_desc">Copiar texto o variables dinámicas al portapapeles</string>
+    <string name="action_run_routine_title">Ejecutar Rutina</string>
+    <string name="action_run_routine_desc">Encadenar y ejecutar otra rutina guardada</string>
+
+    <!-- Opciones y Resúmenes de Acciones -->
+    <string name="stream_notification">Notificaciones</string>
+    <string name="vibrate_long">Alerta larga</string>
+    <string name="panel_mobile_data">Datos Móviles</string>
+    <string name="panel_airplane">Modo Avión</string>
+    <string name="panel_hotspot">Hotspot / Anclaje</string>
+    <string name="panel_nfc">Ajustes NFC</string>
+    <string name="toggle_on">Activar</string>
+    <string name="toggle_off">Desactivar</string>
+    <string name="toggle_switch">Alternar</string>
+    <string name="media_ctrl_play_pause">Reproducir / Pausar</string>
+    <string name="media_ctrl_next">Siguiente pista</string>
+    <string name="media_ctrl_prev">Pista anterior</string>
+    <string name="media_ctrl_stop">Detener</string>
+    <string name="dnd_off">Desactivar</string>
+    <string name="dnd_priority">Solo prioridad</string>
+    <string name="dnd_alarms">Solo alarmas</string>
+    <string name="dnd_total">Silencio total</string>
+    <string name="rotation_auto">Auto-rotación</string>
+    <string name="rotation_portrait">Bloquear vertical</string>
+    <string name="rotation_landscape">Bloquear horizontal</string>
+    <string name="unit_seconds">Segundos</string>
+    <string name="unit_minutes">Minutos</string>
+    <string name="default_clipboard_text">HyperTask · {hora} · {bateria}</string>
+
+    <string name="hint_android_panel_fallback">Cuando Android/HyperOS restringe cambios silenciosos por seguridad, HyperTask abre automáticamente el panel rápido correspondiente.</string>
+    <string name="btn_grant_write_settings">Permitir Modificar Ajustes del Sistema</string>
+    <string name="label_brightness_auto">Brillo automático</string>
+    <string name="target_brightness_label">Brillo objetivo: %1$d%%</string>
+    <string name="timeout_sec_short">%1$d s</string>
+    <string name="timeout_min_short">%1$d min</string>
+    <string name="label_url_input">URL a abrir (ej. https://ejemplo.com)</string>
+    <string name="label_clipboard_input">Texto a copiar al portapapeles</string>
+    <string name="label_insert_variable">Insertar variable dinámica:</string>
+    <string name="pause_duration_min_label">Duración de pausa: %1$d min</string>
+    <string name="no_other_routines_hint">Guarda primero otra rutina para poder encadenarla aquí.</string>
+
+    <string name="summary_action_flash_toggle">Alternar linterna</string>
+    <string name="summary_action_delay_min">Esperar %1$d min</string>
+    <string name="summary_action_hotspot">Hotspot → %1$s</string>
+    <string name="summary_action_wifi">Wi-Fi → %1$s</string>
+    <string name="summary_action_bt">Bluetooth → %1$s</string>
+    <string name="summary_action_brightness_auto">Brillo → Automático</string>
+    <string name="summary_action_brightness">Brillo → %1$d%%</string>
+    <string name="summary_action_timeout_sec">Suspensión: %1$d s</string>
+    <string name="summary_action_timeout_min">Suspensión: %1$d min</string>
+    <string name="summary_action_dark_mode">Modo Oscuro → %1$s</string>
+    <string name="summary_action_reading_mode">Modo Lectura → %1$s</string>
+    <string name="summary_action_dnd">No Molestar → %1$s</string>
+    <string name="summary_action_url">Abrir %1$s</string>
+    <string name="summary_action_clipboard">Copiar: \"%1$s\"</string>
+    <string name="summary_action_routine_pick">Elegir rutina…</string>
+    <string name="summary_action_run_routine">Ejecutar \"%1$s\"</string>
+
+    <!-- Mensajes de Ejecución y Sensores -->
+    <string name="exec_delay_min">Pausa %1$d min</string>
+    <string name="exec_hotspot_panel">Panel de Hotspot abierto (%1$s)</string>
+    <string name="exec_wifi_set">Wi-Fi: %1$s</string>
+    <string name="exec_wifi_panel">Panel Wi-Fi abierto (%1$s)</string>
+    <string name="exec_bt_set">Bluetooth: %1$s</string>
+    <string name="exec_bt_panel">Panel Bluetooth abierto (%1$s)</string>
+    <string name="exec_write_settings_missing">Requiere permiso para modificar ajustes del sistema</string>
+    <string name="exec_brightness_auto">Brillo en modo automático</string>
+    <string name="exec_brightness_set">Brillo ajustado al %1$d%%</string>
+    <string name="exec_timeout_sec">Espera de pantalla: %1$d s</string>
+    <string name="exec_timeout_min">Espera de pantalla: %1$d min</string>
+    <string name="exec_dark_mode_panel">Ajustes de tema abiertos (%1$s)</string>
+    <string name="exec_reading_mode_panel">Ajustes de Modo Lectura / Luz nocturna abiertos</string>
+    <string name="exec_rotation_set">Rotación: %1$s</string>
+    <string name="exec_media_done">Multimedia: %1$s</string>
+    <string name="exec_media_error">No se pudo enviar el comando multimedia</string>
+    <string name="exec_dnd_no_perm">Requiere permiso de No Molestar</string>
+    <string name="exec_dnd_set">No Molestar: %1$s</string>
+    <string name="exec_url_bg_skipped">URL omitida en segundo plano</string>
+    <string name="exec_url_invalid">URL no válida</string>
+    <string name="exec_url_opened">Abierto %1$s</string>
+    <string name="exec_clipboard_done">Copiado: \"%1$s\"</string>
+    <string name="exec_clipboard_error">No se pudo copiar al portapapeles</string>
+    <string name="exec_routine_none">Ninguna rutina seleccionada</string>
+    <string name="exec_routine_loop">Bucle de rutinas evitado</string>
+    <string name="exec_routine_not_found">Rutina no encontrada: %1$s</string>
+    <string name="exec_routine_chained">Ejecutada %1$s (%2$s)</string>
+
+    <string name="src_screen_on">Pantalla encendida</string>
+    <string name="src_screen_off">Pantalla apagada</string>
+    <string name="src_screen_unlocked">Teléfono desbloqueado</string>
+    <string name="src_headset_event">Evento de auriculares</string>
+    <string name="src_airplane_event">Cambio Modo Avión</string>
+    <string name="src_notification_event">Notificación: %1$s</string>
+
+    <string name="sensor_net_extras_title">Conectividad y Radio</string>
+    <string name="sensor_net_extras_value">Hotspot: %1$s · Datos: %2$s · VPN: %3$s · NFC: %4$s</string>
+    <string name="sensor_media_display_title">Pantalla y Audio</string>
+    <string name="sensor_media_display_value">Brillo: %1$d%% · Cable: %2$s · Audio: %3$s</string>
+
+    <!-- Modo Avanzado ADB y Acciones Silenciosas -->
+    <string name="action_airplane_title">Modo Avión</string>
+    <string name="action_airplane_desc">Activa o desactiva el Modo Avión en silencio con ADB o abre sus ajustes.</string>
+    <string name="action_mobile_data_title">Datos Móviles</string>
+    <string name="action_mobile_data_desc">Activa o desactiva los datos móviles en silencio con ADB o abre el panel rápido.</string>
+    <string name="action_gps_title">Ubicación GPS</string>
+    <string name="action_gps_desc">Activa o desactiva el GPS en silencio con ADB o abre los ajustes de ubicación.</string>
+
+    <string name="summary_action_airplane">Modo Avión → %1$s</string>
+    <string name="summary_action_mobile_data">Datos Móviles → %1$s</string>
+    <string name="summary_action_gps">Ubicación GPS → %1$s</string>
+
+    <string name="exec_airplane_adb_set">Modo Avión (ADB): %1$s</string>
+    <string name="exec_airplane_panel">Ajustes de Modo Avión abiertos (%1$s)</string>
+    <string name="exec_mobile_data_adb_set">Datos Móviles (ADB): %1$s</string>
+    <string name="exec_mobile_data_panel">Panel de Internet abierto (%1$s)</string>
+    <string name="exec_gps_adb_set">Ubicación GPS (ADB): %1$s</string>
+    <string name="exec_gps_panel">Ajustes de ubicación abiertos (%1$s)</string>
+    <string name="exec_hotspot_adb_set">Hotspot (ADB): %1$s</string>
+    <string name="exec_wifi_adb_set">Wi-Fi (ADB): %1$s</string>
+    <string name="exec_bt_adb_set">Bluetooth (ADB): %1$s</string>
+    <string name="exec_dark_mode_adb_set">Modo Oscuro (ADB): %1$s</string>
+    <string name="exec_reading_mode_adb_set">Modo Lectura (ADB): %1$s</string>
+
+    <string name="adb_card_title">Modo Avanzado (ADB)</string>
+    <string name="adb_card_subtitle">Activa cambios silenciosos en segundo plano en HyperOS sin abrir paneles.</string>
+    <string name="adb_status_active">Modo ADB Activo</string>
+    <string name="adb_status_standard">Modo Estándar</string>
+    <string name="adb_perm_write_secure">WRITE_SECURE_SETTINGS</string>
+    <string name="adb_perm_usage_stats">PACKAGE_USAGE_STATS</string>
+    <string name="adb_perm_dump">DUMP (Diagnóstico del sistema)</string>
+    <string name="adb_perm_battery_whitelist">Exclusión de ahorro de batería</string>
+    <string name="adb_perm_granted">Concedido</string>
+    <string name="adb_perm_pending">Pendiente</string>
+    <string name="adb_btn_check">Comprobar permisos</string>
+    <string name="adb_btn_copy_cmd">Copiar comando ADB</string>
+    <string name="adb_btn_download_scripts">Descargar scripts desde GitHub</string>
+    <string name="adb_msg_cmd_copied">Comando ADB copiado al portapapeles</string>
+    <string name="adb_msg_github_error">No se pudo abrir el enlace de GitHub</string>
+    <string name="adb_msg_check_active">Modo ADB Activo (%1$d/4 privilegios concedidos)</string>
+    <string name="adb_msg_check_standard">Modo Estándar (%1$d/4 concedidos). Concede WRITE_SECURE_SETTINGS por ADB.</string>
+    <string name="adb_guide_title">Guía de activación para HyperOS (3 pasos)</string>
+    <string name="adb_guide_step_1">Activa Opciones de desarrollador tocando 7 veces en Versión del SO en Ajustes → Acerca del teléfono.</string>
+    <string name="adb_guide_step_2">Activa Depuración USB y Depuración USB (Ajustes de seguridad) — indispensable en HyperOS.</string>
+    <string name="adb_guide_step_3">Conecta el teléfono al PC/Mac y ejecuta el script de la carpeta adb-unlocker.</string>
+    <string name="adb_action_badge_active">En segundo plano (ADB Activo)</string>
+    <string name="adb_action_badge_fallback">Abriendo panel rápido (Activa ADB en Monitor para modo silencioso)</string>
+</resources>

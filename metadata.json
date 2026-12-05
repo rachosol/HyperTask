@@ -1,0 +1,6 @@
+{
+  "name": "HyperTask",
+  "description": "Automatización visual de rutinas y atajos por bloques para HyperOS con disparadores de ubicación, hora, Wi-Fi, Bluetooth y estado del dispositivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

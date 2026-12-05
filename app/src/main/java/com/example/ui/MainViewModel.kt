@@ -16,6 +16,7 @@ import com.example.R
 import com.example.data.RoutineJsonCodec
 import com.example.data.RoutineRepository
 import com.example.engine.AdbPrivilegeStatus
+import com.example.engine.NotificationChannels
 import com.example.model.ActionBlock
 import com.example.model.ActionType
 import com.example.model.DeviceTelemetry
@@ -71,8 +72,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       logicOperator = LogicOperator.ALL,
       triggers = emptyList(),
       actions = emptyList(),
+      revertOnExit = true,
+      exitActions = emptyList(),
     )
 
+  private var lastDefaultRoutineName: String = appContext.getString(R.string.default_routine_name)
+  private val localeTagState = MutableStateFlow(container.localeTag.value)
   private val telemetryState = MutableStateFlow(telemetryMonitor.readTelemetrySnapshot())
   private val adbStatusState = MutableStateFlow(adbPrivilegeManager.checkStatus())
   private val installedAppsState = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
@@ -91,6 +96,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val isTesting: Boolean,
     val isCapturingLoc: Boolean,
     val banner: String?,
+    val localeTag: String,
   )
 
   private val studioLocalFlow =
@@ -110,6 +116,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         isTesting = isTesting,
         isCapturingLoc = false,
         banner = null,
+        localeTag = localeTagState.value,
       )
     }.combine(adbStatusState) { state, adb ->
       state.copy(adbStatus = adb)
@@ -117,6 +124,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       state.copy(isCapturingLoc = capturing)
     }.combine(bannerMessageState) { state, banner ->
       state.copy(banner = banner)
+    }.combine(combine(localeTagState, container.localeTag) { uiTag, appTag -> "$uiTag|$appTag" }) {
+      state,
+      combinedLocaleTag ->
+      state.copy(localeTag = combinedLocaleTag)
     }
 
   val uiState: StateFlow<MainUiState> =
@@ -159,6 +170,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     adbStatusState.value = adbPrivilegeManager.checkStatus()
   }
 
+  fun onLocaleChanged(localeTag: String) {
+    val changed = localeTagState.value != localeTag
+    localeTagState.value = localeTag
+    if (!changed) return
+
+    val updatedDefaultName = appContext.getString(R.string.default_routine_name)
+    draftRoutineState.update { draft ->
+      if (draft.name == lastDefaultRoutineName && draft.triggers.isEmpty() && draft.actions.isEmpty()) {
+        draft.copy(name = updatedDefaultName)
+      } else {
+        draft
+      }
+    }
+    lastDefaultRoutineName = updatedDefaultName
+    NotificationChannels.ensureCreated(appContext)
+    container.actionExecutor.refreshTtsLocale()
+    refreshTelemetry()
+    viewModelScope.launch { installedAppsState.value = telemetryMonitor.loadLaunchableApps() }
+  }
+
   fun checkAdbPrivileges(showFeedback: Boolean = true) {
     val updated = adbPrivilegeManager.checkStatus()
     adbStatusState.value = updated
@@ -182,6 +213,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   }
 
   fun startNewRoutineInStudio() {
+    lastDefaultRoutineName = appContext.getString(R.string.default_routine_name)
     draftRoutineState.value = createEmptyDraft()
   }
 
@@ -200,6 +232,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         logicOperator = template.logicOperator,
         triggers = template.triggers.map { it.copy(id = UUID.randomUUID().toString()) },
         actions = template.actions.map { it.copy(id = UUID.randomUUID().toString()) },
+        revertOnExit = template.revertOnExit,
+        exitActions = template.exitActions.map { it.copy(id = UUID.randomUUID().toString()) },
       )
   }
 
@@ -215,6 +249,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
           logicOperator = template.logicOperator,
           triggers = template.triggers.map { it.copy(id = UUID.randomUUID().toString()) },
           actions = template.actions.map { it.copy(id = UUID.randomUUID().toString()) },
+          revertOnExit = template.revertOnExit,
+          exitActions = template.exitActions.map { it.copy(id = UUID.randomUUID().toString()) },
         )
       repository.saveRoutine(routine)
       bannerMessageState.value = appContext.getString(R.string.msg_template_added, template.title)
@@ -226,6 +262,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     description: String? = null,
     accent: RoutineAccent? = null,
     logicOperator: LogicOperator? = null,
+    revertOnExit: Boolean? = null,
   ) {
     draftRoutineState.update { current ->
       current.copy(
@@ -233,6 +270,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         description = description ?: current.description,
         accent = accent ?: current.accent,
         logicOperator = logicOperator ?: current.logicOperator,
+        revertOnExit = revertOnExit ?: current.revertOnExit,
       )
     }
   }
@@ -302,34 +340,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
   }
 
-  fun addActionBlock(type: ActionType, insertIndex: Int? = null): ActionBlock {
+  private fun buildDefaultActionBlock(type: ActionType): ActionBlock {
     val firstApp = installedAppsState.value.firstOrNull()
-    val newBlock =
-      when (type) {
-        ActionType.LAUNCH_APP ->
-          ActionBlock(
-            type = type,
-            targetPackageName = firstApp?.packageName.orEmpty(),
-            targetAppLabel = firstApp?.label ?: appContext.getString(R.string.default_select_app),
-          )
-        ActionType.NOTIFICATION ->
-          ActionBlock(
-            type = type,
-            notificationTitle = appContext.getString(R.string.app_name),
-            notificationMessage = appContext.getString(R.string.default_notif_message),
-          )
-        ActionType.SPEAK_TEXT ->
-          ActionBlock(
-            type = type,
-            speechText = appContext.getString(R.string.default_speech_text),
-          )
-        ActionType.COPY_CLIPBOARD ->
-          ActionBlock(
-            type = type,
-            clipboardText = appContext.getString(R.string.default_clipboard_text),
-          )
-        else -> ActionBlock(type = type)
-      }
+    return when (type) {
+      ActionType.LAUNCH_APP ->
+        ActionBlock(
+          type = type,
+          targetPackageName = firstApp?.packageName.orEmpty(),
+          targetAppLabel = firstApp?.label ?: appContext.getString(R.string.default_select_app),
+        )
+      ActionType.NOTIFICATION ->
+        ActionBlock(
+          type = type,
+          notificationTitle = appContext.getString(R.string.app_name),
+          notificationMessage = appContext.getString(R.string.default_notif_message),
+        )
+      ActionType.SPEAK_TEXT ->
+        ActionBlock(
+          type = type,
+          speechText = appContext.getString(R.string.default_speech_text),
+        )
+      ActionType.COPY_CLIPBOARD ->
+        ActionBlock(
+          type = type,
+          clipboardText = appContext.getString(R.string.default_clipboard_text),
+        )
+      else -> ActionBlock(type = type)
+    }
+  }
+
+  fun addActionBlock(type: ActionType, insertIndex: Int? = null): ActionBlock {
+    val newBlock = buildDefaultActionBlock(type)
     draftRoutineState.update { current ->
       val list = current.actions.toMutableList()
       val idx = insertIndex?.coerceIn(0, list.size) ?: list.size
@@ -360,6 +401,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       val item = list.removeAt(fromIndex)
       list.add(toIndex, item)
       current.copy(actions = list)
+    }
+  }
+
+  fun addExitActionBlock(type: ActionType, insertIndex: Int? = null): ActionBlock {
+    val newBlock = buildDefaultActionBlock(type)
+    draftRoutineState.update { current ->
+      val list = current.exitActions.toMutableList()
+      val idx = insertIndex?.coerceIn(0, list.size) ?: list.size
+      list.add(idx, newBlock)
+      current.copy(exitActions = list)
+    }
+    return newBlock
+  }
+
+  fun updateExitActionBlock(updated: ActionBlock) {
+    draftRoutineState.update { current ->
+      current.copy(exitActions = current.exitActions.map { if (it.id == updated.id) updated else it })
+    }
+  }
+
+  fun removeExitActionBlock(blockId: String) {
+    draftRoutineState.update { current ->
+      current.copy(exitActions = current.exitActions.filterNot { it.id == blockId })
+    }
+  }
+
+  fun moveExitActionBlock(fromIndex: Int, toIndex: Int) {
+    draftRoutineState.update { current ->
+      val list = current.exitActions.toMutableList()
+      if (fromIndex !in list.indices || toIndex !in list.indices || fromIndex == toIndex) {
+        return@update current
+      }
+      val item = list.removeAt(fromIndex)
+      list.add(toIndex, item)
+      current.copy(exitActions = list)
     }
   }
 
@@ -402,10 +478,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
   }
 
+  fun testDraftExitRoutine() {
+    val draft = draftRoutineState.value
+    if (isTestingDraftState.value) return
+    val plannedExit = com.example.engine.RoutineRevertPlanner.buildExitActionList(draft, null)
+    if (plannedExit.isEmpty()) {
+      bannerMessageState.value = appContext.getString(R.string.msg_no_exit_action_test)
+      return
+    }
+    viewModelScope.launch {
+      isTestingDraftState.value = true
+      try {
+        val report =
+          coordinator.runRoutineExitManually(draft) { activeId ->
+            runningActionIdState.value = activeId
+          }
+        bannerMessageState.value =
+          if (report.success) {
+            appContext.getString(R.string.msg_exit_test_completed, report.summary)
+          } else {
+            report.summary
+          }
+      } finally {
+        runningActionIdState.value = null
+        isTestingDraftState.value = false
+      }
+    }
+  }
+
   fun runRoutineNow(routine: Routine) {
     viewModelScope.launch {
       val report = coordinator.runRoutineManually(routine)
-      bannerMessageState.value = "${routine.name}: ${report.summary}"
+      bannerMessageState.value =
+        appContext.getString(R.string.msg_routine_run_result, routine.name, report.summary)
     }
   }
 
@@ -440,8 +545,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
           forceFireIfMatched = true,
         )
       bannerMessageState.value =
-        if (count > 0) appContext.getString(R.string.msg_eval_triggered, count)
-        else appContext.getString(R.string.msg_eval_none)
+        if (count > 0) {
+          appContext.resources.getQuantityString(R.plurals.plural_eval_triggered, count, count)
+        } else {
+          appContext.getString(R.string.msg_eval_none)
+        }
     }
   }
 
@@ -462,7 +570,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     viewModelScope.launch {
       repository.importRoutines(parsed)
-      bannerMessageState.value = appContext.getString(R.string.msg_imported_count, parsed.size)
+      bannerMessageState.value =
+        appContext.resources.getQuantityString(
+          R.plurals.plural_imported_count,
+          parsed.size,
+          parsed.size,
+        )
     }
   }
 

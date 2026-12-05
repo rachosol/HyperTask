@@ -598,16 +598,99 @@
     <string name="adb_perm_granted">已授予</string>
     <string name="adb_perm_pending">待授予</string>
     <string name="adb_btn_check">检查权限</string>
-    <string name="adb_btn_copy_cmd">复制 ADB 命令</string>
+    <string name="adb_btn_copy_cmd">复制 ADB</string>
     <string name="adb_btn_download_scripts">从 GitHub 下载脚本</string>
     <string name="adb_msg_cmd_copied">ADB 命令已复制到剪贴板</string>
     <string name="adb_msg_github_error">无法打开 GitHub 链接</string>
     <string name="adb_msg_check_active">ADB 模式已激活（已授予 %1$d/4 项权限）</string>
     <string name="adb_msg_check_standard">标准模式（已授予 %1$d/4 项）。请通过 ADB 授予 WRITE_SECURE_SETTINGS。</string>
-    <string name="adb_guide_title">HyperOS 激活指南（3 步）</string>
+    <string name="adb_guide_title">HyperOS 激活指南（4 步）</string>
     <string name="adb_guide_step_1">在 设置 → 我的设备 中连续点击 7 次 OS 版本，开启开发者选项。</string>
     <string name="adb_guide_step_2">开启 USB 调试 以及 USB 调试（安全设置）——HyperOS 必须开启。</string>
     <string name="adb_guide_step_3">连接电脑并运行 adb-unlocker 文件夹中的 Windows 或 Mac 脚本。</string>
+    <string name="adb_guide_step_4">安全提示：看到“ADB 模式已激活”后，为了安全可在手机上关闭 USB 调试。已授予的权限为永久有效，即使重启手机或更新应用也会保留。</string>
+    <string name="adb_disclaimer_text">免责声明：ADB 高级模式与系统自动化为可选功能，使用风险由用户自行承担。开发者不对因错误配置、执行循环、电池消耗、数据丢失或使用这些功能引发的任何异常行为负责。</string>
     <string name="adb_action_badge_active">后台静默执行（ADB 已激活）</string>
     <string name="adb_action_badge_fallback">打开快捷面板（在监控页启用 ADB 以静默执行）</string>
+    <string name="accessibility_service_label">HyperTask 系统自动化</string>
+    <string name="accessibility_service_desc">在例程运行时自动操作 HyperOS 受保护的系统开关（如便携式热点）。</string>
+    <!-- 反向与退出操作 -->
+    <string name="src_exit_prefix">退出 · %1$s</string>
+    <string name="src_manual_exit">模拟退出</string>
+    <string name="exec_no_exit_actions">未配置可还原或退出操作</string>
+    <string name="msg_no_exit_action_test">请启用自动还原或添加退出操作后再测试。</string>
+    <string name="msg_exit_test_completed">已模拟退出：%1$s</string>
+    <string name="menu_test_entry">测试触发（如果 → 则执行）</string>
+    <string name="menu_test_exit">模拟退出（退出时 / 自动还原）</string>
+    <string name="label_revert_on_exit">结束时自动还原</string>
+    <string name="desc_revert_on_exit">条件不再满足时自动撤销并恢复之前的状态</string>
+    <string name="flow_exit_bridge_label">↓ 条件不再满足时</string>
+    <string name="badge_on_exit">退出时</string>
+    <string name="zone_exit_title">退出时（条件不再满足）</string>
+    <string name="zone_exit_summary_both">自动还原（%1$d）+ %2$d 项自定义</string>
+    <string name="zone_exit_summary_auto">自动还原（%1$d 项可还原操作）</string>
+    <string name="zone_exit_summary_custom">%1$d 项自定义退出操作</string>
+    <string name="zone_exit_summary_none">未配置退出操作</string>
+    <string name="cd_toggle_exit_zone">展开或折叠退出操作</string>
+    <string name="exit_auto_revert_active_count">条件不再满足时，将自动还原“则执行”中的 %1$d 项操作。</string>
+    <string name="exit_auto_revert_no_reversible">已开启自动还原。请在“则执行”中添加可还原操作（热点、Wi-Fi、声音、亮度…）</string>
+    <string name="empty_exit_drop">松手以添加到退出操作</string>
+    <string name="empty_exit_idle">可选：添加规则结束时执行的自定义操作。</string>
+    <string name="btn_add_exit_action">添加退出操作</string>
+    <string name="exit_picker_title">添加退出操作</string>
+    <string name="exit_picker_subtitle">当此例程的条件不再满足时自动运行。</string>
+    <!-- 开发者信息 -->
+    <string name="credits_created_by">由 Ramiro Choperena 开发</string>
+    <string name="cd_developer_credits">开发者信息</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- 动态格式化 -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s：%2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">“%1$s”：%2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- 复数形式 -->
+    <plurals name="plural_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="other">HyperOS 4.0.3.0 · %1$d 个运行中的例程</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="other">已配对 %1$d 个</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="other">已开启 · %1$d 个已配对设备</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="other">已运行 %1$d 次 · 最近 %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="other">%1$d 项条件</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="other">%1$d 项操作</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="other">已触发 %1$d 个符合条件的例程</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="other">已成功导入 %1$d 个例程</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="other">自动还原（%1$d 项可还原操作）</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="other">%1$d 项自定义退出操作</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="other">条件不再满足时，将自动还原“则执行”中的 %1$d 项操作。</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="other">执行记录（%1$d 条）</item>
+    </plurals>
 </resources>

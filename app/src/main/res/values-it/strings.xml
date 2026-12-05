@@ -597,17 +597,113 @@
     <string name="adb_perm_battery_whitelist">Esclusione risparmio energetico</string>
     <string name="adb_perm_granted">Concesso</string>
     <string name="adb_perm_pending">In attesa</string>
-    <string name="adb_btn_check">Verifica permessi</string>
-    <string name="adb_btn_copy_cmd">Copia comando ADB</string>
+    <string name="adb_btn_check">Verifica</string>
+    <string name="adb_btn_copy_cmd">Copia ADB</string>
     <string name="adb_btn_download_scripts">Scarica script da GitHub</string>
     <string name="adb_msg_cmd_copied">Comando ADB copiato negli appunti</string>
     <string name="adb_msg_github_error">Impossibile aprire il link GitHub</string>
     <string name="adb_msg_check_active">Modalità ADB Attiva (%1$d/4 privilegi concessi)</string>
     <string name="adb_msg_check_standard">Modalità Standard (%1$d/4 concessi). Concedi WRITE_SECURE_SETTINGS via ADB.</string>
-    <string name="adb_guide_title">Guida attivazione HyperOS (3 passaggi)</string>
+    <string name="adb_guide_title">Guida attivazione HyperOS (4 passaggi)</string>
     <string name="adb_guide_step_1">Attiva Opzioni sviluppatore toccando 7 volte su Versione OS.</string>
     <string name="adb_guide_step_2">Attiva Debug USB e Debug USB (Impostazioni di sicurezza) — richiesto su HyperOS.</string>
     <string name="adb_guide_step_3">Esegui lo script nella cartella adb-unlocker su Windows o Mac.</string>
+    <string name="adb_guide_step_4">Sicurezza: Una volta visualizzato \'Modalità ADB Attiva\', puoi disattivare il Debug USB sul telefono per sicurezza. I permessi sono permanenti e restano attivi anche dopo il riavvio o l\'aggiornamento dell\'app.</string>
+    <string name="adb_disclaimer_text">Esclusione di responsabilità: La Modalità Avanzata ADB e le automazioni di sistema sono strumenti opzionali sotto l\'esclusiva responsabilità dell\'utente. Lo sviluppatore non è responsabile per configurazioni errate, cicli di esecuzione, consumo della batteria, perdita di dati o comportamenti imprevisti.</string>
     <string name="adb_action_badge_active">In background (ADB Attivo)</string>
     <string name="adb_action_badge_fallback">Apre pannello rapido (Attiva ADB in Monitor per modalità silenziosa)</string>
+    <string name="accessibility_service_label">HyperTask Automazione</string>
+    <string name="accessibility_service_desc">Automatizza gli interruttori protetti di HyperOS come Hotspot portatile durante le routine.</string>
+    <!-- Azioni inverse e di uscita -->
+    <string name="src_exit_prefix">Uscita · %1$s</string>
+    <string name="src_manual_exit">Simulazione uscita</string>
+    <string name="exec_no_exit_actions">Nessuna azione reversibile o di uscita configurata</string>
+    <string name="msg_no_exit_action_test">Attiva il ripristino automatico o aggiungi un\'azione di uscita per testare.</string>
+    <string name="msg_exit_test_completed">Uscita simulata: %1$s</string>
+    <string name="menu_test_entry">Testa ingresso (SE → ALLORA)</string>
+    <string name="menu_test_exit">Simula uscita (IN USCITA / Ripristino)</string>
+    <string name="label_revert_on_exit">Ripristina al termine</string>
+    <string name="desc_revert_on_exit">Annulla automaticamente le azioni quando la condizione non è più soddisfatta</string>
+    <string name="flow_exit_bridge_label">↓ QUANDO LA CONDIZIONE TERMINA</string>
+    <string name="badge_on_exit">USCITA</string>
+    <string name="zone_exit_title">In uscita (quando la condizione termina)</string>
+    <string name="zone_exit_summary_both">Ripristino auto (%1$d) + %2$d personalizzate</string>
+    <string name="zone_exit_summary_auto">Ripristino auto (%1$d azioni reversibili)</string>
+    <string name="zone_exit_summary_custom">%1$d azioni di uscita personalizzate</string>
+    <string name="zone_exit_summary_none">Nessuna azione di uscita configurata</string>
+    <string name="cd_toggle_exit_zone">Espandi o comprimi azioni di uscita</string>
+    <string name="exit_auto_revert_active_count">%1$d azioni di ALLORA verranno ripristinate automaticamente al termine della condizione.</string>
+    <string name="exit_auto_revert_no_reversible">Ripristino automatico attivo. Aggiungi azioni reversibili in ALLORA (Hotspot, Wi-Fi, Audio, Luminosità…)</string>
+    <string name="empty_exit_drop">Rilascia qui per aggiungere un\'azione di uscita</string>
+    <string name="empty_exit_idle">Opzionale: aggiungi azioni personalizzate da eseguire al termine della routine.</string>
+    <string name="btn_add_exit_action">Aggiungi azione di uscita</string>
+    <string name="exit_picker_title">Aggiungi azione di uscita</string>
+    <string name="exit_picker_subtitle">Viene eseguita automaticamente quando le condizioni non sono più soddisfatte.</string>
+    <!-- Crediti di sviluppo -->
+    <string name="credits_created_by">Creato da Ramiro Choperena</string>
+    <string name="cd_developer_credits">Crediti dello sviluppatore</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- Formattazione dinamica -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s: %2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">\"%1$s\": %2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- Plurali -->
+    <plurals name="plural_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="one">HyperOS 4.0.3.0 · %1$d routine attiva</item>
+        <item quantity="other">HyperOS 4.0.3.0 · %1$d routine attive</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="one">%1$d associato</item>
+        <item quantity="other">%1$d associati</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="one">Attivo · %1$d dispositivo associato</item>
+        <item quantity="other">Attivo · %1$d dispositivi associati</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="one">Eseguita %1$d volta · Ultima %2$s</item>
+        <item quantity="other">Eseguita %1$d volte · Ultima %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="one">%1$d condizione</item>
+        <item quantity="other">%1$d condizioni</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="one">%1$d azione</item>
+        <item quantity="other">%1$d azioni</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="one">Avviata %1$d routine corrispondente</item>
+        <item quantity="other">Avviate %1$d routine corrispondenti</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="one">Importata %1$d routine correttamente</item>
+        <item quantity="other">Importate %1$d routine correttamente</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="one">Ripristino auto (%1$d azione reversibile)</item>
+        <item quantity="other">Ripristino auto (%1$d azioni reversibili)</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="one">%1$d azione di uscita personalizzata</item>
+        <item quantity="other">%1$d azioni di uscita personalizzate</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="one">%1$d azione di ALLORA verrà ripristinata automaticamente al termine della condizione.</item>
+        <item quantity="other">%1$d azioni di ALLORA verranno ripristinate automaticamente al termine della condizione.</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="one">Cronologia esecuzioni (%1$d voce)</item>
+        <item quantity="other">Cronologia esecuzioni (%1$d voci)</item>
+    </plurals>
 </resources>

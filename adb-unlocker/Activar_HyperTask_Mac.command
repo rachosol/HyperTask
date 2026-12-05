@@ -15,6 +15,11 @@ echo "  HyperTask ($PKG) - Activador de Modo Avanzado (ADB)"
 echo "  Compatible con HyperOS 4.0+ / Android (macOS Intel y Apple Silicon)"
 echo "============================================================================"
 echo ""
+echo "  AVISO DE RESPONSABILIDAD: Este script modifica permisos del sistema"
+echo "  mediante ADB bajo tu propio riesgo. El autor de HyperTask no asume"
+echo "  responsabilidad por danos, fallos de configuracion o mal uso de las"
+echo "  automatizaciones en el dispositivo."
+echo ""
 
 # 1. Verificar si adb esta disponible en la carpeta actual o en el PATH
 if [ -x "$SCRIPT_DIR/adb" ]; then
@@ -120,8 +125,7 @@ echo ""
 echo "============================================================================"
 if [ "$ERRORS" -eq 0 ]; then
   echo "  [EXITO] Modo Avanzado ADB activado correctamente para HyperTask."
-  echo "  Abre HyperTask -> pestana Monitor y toca 'Comprobar permisos'."
-  echo "  Los permisos persisten tras reiniciar el dispositivo."
+  echo "  Abre HyperTask -> pestana Monitor y toca 'Verificar'."
 else
   echo "  [ATENCION] Se detectaron $ERRORS error(es) durante la activacion."
   echo "  En HyperOS revisa especialmente:"
@@ -130,6 +134,15 @@ else
   echo "    3. Cuenta Mi iniciada si HyperOS la requiere para activar ajustes de seguridad."
 fi
 echo "============================================================================"
+echo ""
+echo "  NOTA DE SEGURIDAD: Ya puedes desconectar el cable y desactivar la"
+echo "  'Depuracion USB' en Opciones de Desarrollador. Los permisos concedidos"
+echo "  a HyperTask permaneceran activos incluso despues de reiniciar el dispositivo."
+echo ""
+echo "  AVISO DE RESPONSABILIDAD: Este script modifica permisos del sistema"
+echo "  mediante ADB bajo tu propio riesgo. El autor de HyperTask no asume"
+echo "  responsabilidad por danos, fallos de configuracion o mal uso de las"
+echo "  automatizaciones en el dispositivo."
 echo ""
 read -r -p "Presiona Enter para cerrar..."
 exit "$ERRORS"

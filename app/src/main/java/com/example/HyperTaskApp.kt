@@ -1,6 +1,7 @@
 package com.example
 
 import android.app.Application
+import android.content.res.Configuration
 import com.example.data.AppDatabase
 import com.example.data.EnginePreferences
 import com.example.data.RoutineRepository
@@ -9,6 +10,10 @@ import com.example.engine.AdbPrivilegeManager
 import com.example.engine.AutomationCoordinator
 import com.example.engine.DeviceTelemetryMonitor
 import com.example.engine.NotificationChannels
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class AppContainer(app: Application) {
   private val database by lazy { AppDatabase.getInstance(app) }
@@ -20,6 +25,27 @@ class AppContainer(app: Application) {
   val coordinator by lazy {
     AutomationCoordinator(app, repository, telemetryMonitor, actionExecutor, preferences)
   }
+
+  private val _localeTag = MutableStateFlow(currentLocaleTag(app.resources.configuration))
+  val localeTag: StateFlow<String> = _localeTag.asStateFlow()
+
+  fun notifyLocaleChanged(newConfig: Configuration) {
+    val updatedTag = currentLocaleTag(newConfig)
+    if (_localeTag.value != updatedTag) {
+      _localeTag.value = updatedTag
+    }
+  }
+
+  companion object {
+    fun currentLocaleTag(config: Configuration): String {
+      val locales = config.locales
+      return if (!locales.isEmpty) {
+        locales.toLanguageTags()
+      } else {
+        Locale.getDefault().toLanguageTag()
+      }
+    }
+  }
 }
 
 class HyperTaskApp : Application() {
@@ -30,5 +56,17 @@ class HyperTaskApp : Application() {
     super.onCreate()
     NotificationChannels.ensureCreated(this)
     container = AppContainer(this)
+    if (container.adbPrivilegeManager.hasWriteSecureSettings()) {
+      container.adbPrivilegeManager.ensureAccessibilityServiceEnabled()
+    }
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    NotificationChannels.ensureCreated(this)
+    if (::container.isInitialized) {
+      container.notifyLocaleChanged(newConfig)
+      container.actionExecutor.refreshTtsLocale()
+    }
   }
 }

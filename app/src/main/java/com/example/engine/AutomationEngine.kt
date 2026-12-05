@@ -61,12 +61,16 @@ class AutomationCoordinator(
   private val actionExecutor: ActionExecutor,
   private val preferences: EnginePreferences,
 ) {
-  private val lastMatchedStates = mutableMapOf<String, Boolean>()
-  private val lastFiredAt = mutableMapOf<String, Long>()
+  private val activeMatchedRoutines = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+  private val routineSnapshots = java.util.concurrent.ConcurrentHashMap<String, RoutineStateSnapshot>()
+  private val lastFiredAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
   private val routineLookup: suspend (String) -> Routine? = { id ->
     repository.getRoutineById(id)
   }
+
+  fun isRoutineCurrentlyMatched(routineId: String): Boolean =
+    activeMatchedRoutines[routineId] == true
 
   suspend fun evaluateAllRoutines(source: String, forceFireIfMatched: Boolean = false): Int {
     val telemetry = telemetryMonitor.readTelemetrySnapshot()
@@ -74,37 +78,78 @@ class AutomationCoordinator(
     val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
     val screenOn = pm?.isInteractive ?: true
     val routines = repository.getEnabledRoutines()
+    val enabledIds = routines.map { it.id }.toSet()
+
+    // Drop stale active flags for disabled or deleted routines
+    activeMatchedRoutines.keys.retainAll(enabledIds)
+    routineSnapshots.keys.retainAll(enabledIds)
+
     val now = System.currentTimeMillis()
     var executedCount = 0
 
     for (routine in routines) {
       val matched = ConditionEvaluator.evaluateRoutine(routine, telemetry, btAudio, screenOn)
-      val wasMatched = lastMatchedStates[routine.id] ?: false
-      lastMatchedStates[routine.id] = matched
+      val wasMatched = activeMatchedRoutines[routine.id] == true
 
-      val cooldownOk = (now - (lastFiredAt[routine.id] ?: 0L)) > 45_000L
-      val shouldFire = matched && ((!wasMatched && cooldownOk) || forceFireIfMatched)
+      if (matched) {
+        val cooldownOk = (now - (lastFiredAt[routine.id] ?: 0L)) > 45_000L
+        val shouldFireEntry = (!wasMatched && cooldownOk) || forceFireIfMatched
 
-      if (shouldFire) {
-        lastFiredAt[routine.id] = now
-        val report =
-          actionExecutor.executeRoutine(
-            routine = routine,
-            allowUiIntents = false,
-            routineLookup = routineLookup,
+        if (shouldFireEntry) {
+          if (!wasMatched || !routineSnapshots.containsKey(routine.id)) {
+            routineSnapshots[routine.id] = actionExecutor.captureDeviceSnapshot()
+          }
+          activeMatchedRoutines[routine.id] = true
+          lastFiredAt[routine.id] = now
+
+          val report =
+            actionExecutor.executeRoutine(
+              routine = routine,
+              allowUiIntents = false,
+              routineLookup = routineLookup,
+            )
+          repository.markRoutineExecuted(routine.id, now)
+          repository.addExecutionLog(
+            ExecutionLog(
+              routineId = routine.id,
+              routineName = routine.name,
+              triggerSource = source,
+              summary = report.summary,
+              success = report.success,
+              executedAt = now,
+            )
           )
-        repository.markRoutineExecuted(routine.id, now)
-        repository.addExecutionLog(
-          ExecutionLog(
-            routineId = routine.id,
-            routineName = routine.name,
-            triggerSource = source,
-            summary = report.summary,
-            success = report.success,
-            executedAt = now,
+          executedCount++
+        }
+      } else if (wasMatched) {
+        // Transition TRUE -> FALSE: exit routine, auto-revert reversible actions, and run custom exitActions
+        activeMatchedRoutines[routine.id] = false
+        val snapshot = routineSnapshots.remove(routine.id)
+        val hasContinuousTrigger = routine.triggers.any { it.type.isContinuousState }
+        val effectiveRoutine =
+          if (hasContinuousTrigger) routine else routine.copy(revertOnExit = false)
+        val exitActions = RoutineRevertPlanner.buildExitActionList(effectiveRoutine, snapshot)
+
+        if (exitActions.isNotEmpty()) {
+          val report =
+            actionExecutor.executeActionList(
+              routineId = routine.id,
+              actions = exitActions,
+              allowUiIntents = false,
+              routineLookup = routineLookup,
+            )
+          repository.addExecutionLog(
+            ExecutionLog(
+              routineId = routine.id,
+              routineName = routine.name,
+              triggerSource = context.getString(R.string.src_exit_prefix, source),
+              summary = report.summary,
+              success = report.success,
+              executedAt = now,
+            )
           )
-        )
-        executedCount++
+          executedCount++
+        }
       }
     }
     preferences.updateLastEvaluated(now)
@@ -115,6 +160,7 @@ class AutomationCoordinator(
     routine: Routine,
     onStepRunning: ((String?) -> Unit)? = null,
   ): ExecutionReport {
+    routineSnapshots[routine.id] = actionExecutor.captureDeviceSnapshot()
     val report =
       actionExecutor.executeRoutine(
         routine = routine,
@@ -129,6 +175,38 @@ class AutomationCoordinator(
         routineId = routine.id,
         routineName = routine.name,
         triggerSource = context.getString(R.string.src_manual),
+        summary = report.summary,
+        success = report.success,
+        executedAt = now,
+      )
+    )
+    return report
+  }
+
+  suspend fun runRoutineExitManually(
+    routine: Routine,
+    onStepRunning: ((String?) -> Unit)? = null,
+  ): ExecutionReport {
+    val snapshot = routineSnapshots[routine.id]
+    val exitActions = RoutineRevertPlanner.buildExitActionList(routine, snapshot)
+    if (exitActions.isEmpty()) {
+      return ExecutionReport(false, context.getString(R.string.exec_no_exit_actions))
+    }
+    val report =
+      actionExecutor.executeActionList(
+        routineId = routine.id,
+        actions = exitActions,
+        allowUiIntents = true,
+        onStepRunning = onStepRunning,
+        routineLookup = routineLookup,
+      )
+    routineSnapshots.remove(routine.id)
+    val now = System.currentTimeMillis()
+    repository.addExecutionLog(
+      ExecutionLog(
+        routineId = routine.id,
+        routineName = routine.name,
+        triggerSource = context.getString(R.string.src_manual_exit),
         summary = report.summary,
         success = report.success,
         executedAt = now,

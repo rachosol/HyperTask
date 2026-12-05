@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
@@ -11,9 +12,12 @@ import com.example.engine.ConditionEvaluator
 import com.example.engine.DeviceTelemetryMonitor
 import com.example.engine.NotificationEventStore
 import com.example.engine.ObservedNotification
+import com.example.engine.RoutineRevertPlanner
+import com.example.engine.RoutineStateSnapshot
 import com.example.model.ActionBlock
 import com.example.model.ActionType
 import com.example.model.AppEventMode
+import com.example.model.AudioStreamTarget
 import com.example.model.ChargingTargetType
 import com.example.model.DelayUnit
 import com.example.model.DeviceTelemetry
@@ -22,11 +26,16 @@ import com.example.model.LogicOperator
 import com.example.model.MediaControlAction
 import com.example.model.MobileDataMode
 import com.example.model.OrientationMode
+import com.example.model.RingerTargetMode
+import com.example.model.RotationTargetMode
 import com.example.model.Routine
 import com.example.model.ScreenConditionMode
 import com.example.model.ToggleMode
 import com.example.model.TriggerBlock
 import com.example.model.TriggerType
+import com.rachosol.hypertask.service.HotspotAutomationBridge
+import com.rachosol.hypertask.service.HotspotAutomationOutcome
+import com.rachosol.hypertask.service.HyperTaskAccessibilityService
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,19 +58,20 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `localized strings, templates, and all 42 block types resolve across all 9 locales`() {
+  fun `localized strings, templates, plurals, and all 45 block types resolve across all 10 locales`() {
     val baseContext = ApplicationProvider.getApplicationContext<Context>()
     val locales =
       listOf(
-        Locale.ENGLISH,
         Locale.forLanguageTag("es"),
-        Locale.SIMPLIFIED_CHINESE,
-        Locale.forLanguageTag("pt-BR"),
-        Locale.FRENCH,
-        Locale.GERMAN,
-        Locale.ITALIAN,
-        Locale.JAPANESE,
-        Locale.KOREAN,
+        Locale.forLanguageTag("en"),
+        Locale.forLanguageTag("pt"),
+        Locale.forLanguageTag("fr"),
+        Locale.forLanguageTag("de"),
+        Locale.forLanguageTag("it"),
+        Locale.forLanguageTag("zh-CN"),
+        Locale.forLanguageTag("ja"),
+        Locale.forLanguageTag("ko"),
+        Locale.forLanguageTag("ru"),
       )
 
     assertEquals(19, TriggerType.entries.size)
@@ -78,6 +88,37 @@ class ExampleRobolectricTest {
       val templates = RoutineRepository.builtInTemplates(localizedContext)
       assertEquals(4, templates.size)
 
+      for (qty in listOf(0, 1, 2, 5, 21)) {
+        assertTrue(
+          localizedContext.resources.getQuantityString(R.plurals.plural_days, qty, qty).isNotBlank()
+        )
+        assertTrue(
+          localizedContext.resources
+            .getQuantityString(R.plurals.plural_active_routines, qty, qty)
+            .isNotBlank()
+        )
+        assertTrue(
+          localizedContext.resources
+            .getQuantityString(R.plurals.plural_conditions_count, qty, qty)
+            .isNotBlank()
+        )
+        assertTrue(
+          localizedContext.resources
+            .getQuantityString(R.plurals.plural_actions_count, qty, qty)
+            .isNotBlank()
+        )
+        assertTrue(
+          localizedContext.resources
+            .getQuantityString(R.plurals.plural_routine_runs, qty, qty, "12:00")
+            .isNotBlank()
+        )
+        assertTrue(
+          localizedContext.resources
+            .getQuantityString(R.plurals.plural_logs_count, qty, qty)
+            .isNotBlank()
+        )
+      }
+
       for (triggerType in TriggerType.entries) {
         assertTrue(localizedContext.getString(triggerType.titleRes).isNotBlank())
         assertTrue(localizedContext.getString(triggerType.descriptionRes).isNotBlank())
@@ -89,7 +130,46 @@ class ExampleRobolectricTest {
         assertTrue(ActionBlock(type = actionType).summary(localizedContext).isNotBlank())
       }
     }
-    assertNotEquals(1, titles.size)
+    assertTrue("Expected distinct localized titles across locales", titles.size >= 8)
+
+    // Verify Russian Slavic plural declensions (one, few, many)
+    val ruConfig =
+      Configuration(baseContext.resources.configuration).apply {
+        setLocale(Locale.forLanguageTag("ru"))
+      }
+    val ruContext = baseContext.createConfigurationContext(ruConfig)
+    assertEquals("Студия блоков", ruContext.getString(R.string.studio_title))
+    assertEquals("1 день", ruContext.resources.getQuantityString(R.plurals.plural_days, 1, 1))
+    assertEquals("2 дня", ruContext.resources.getQuantityString(R.plurals.plural_days, 2, 2))
+    assertEquals("5 дней", ruContext.resources.getQuantityString(R.plurals.plural_days, 5, 5))
+    assertEquals("21 день", ruContext.resources.getQuantityString(R.plurals.plural_days, 21, 21))
+    assertEquals(
+      "1 условие",
+      ruContext.resources.getQuantityString(R.plurals.plural_conditions_count, 1, 1),
+    )
+    assertEquals(
+      "3 условия",
+      ruContext.resources.getQuantityString(R.plurals.plural_conditions_count, 3, 3),
+    )
+    assertEquals(
+      "5 условий",
+      ruContext.resources.getQuantityString(R.plurals.plural_conditions_count, 5, 5),
+    )
+
+    // Verify Portuguese resolves via values-pt for both pt and pt-BR
+    val ptConfig =
+      Configuration(baseContext.resources.configuration).apply {
+        setLocale(Locale.forLanguageTag("pt"))
+      }
+    val ptContext = baseContext.createConfigurationContext(ptConfig)
+    assertEquals("Estúdio de Blocos", ptContext.getString(R.string.studio_title))
+    assertEquals("1 dia", ptContext.resources.getQuantityString(R.plurals.plural_days, 1, 1))
+    assertEquals("3 dias", ptContext.resources.getQuantityString(R.plurals.plural_days, 3, 3))
+
+    // Verify AppContainer hot-reload localeTag updates on Configuration change
+    val app = ApplicationProvider.getApplicationContext<HyperTaskApp>()
+    app.onConfigurationChanged(ruConfig)
+    assertTrue(app.container.localeTag.value.contains("ru"))
   }
 
   @Test
@@ -368,6 +448,35 @@ class ExampleRobolectricTest {
   }
 
   @Test
+  fun `accessibility service component name, merge preservation, and hotspot bridge work`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val componentShort =
+      ComponentName(context, HyperTaskAccessibilityService::class.java).flattenToShortString()
+    assertEquals(AdbPrivilegeManager.ACCESSIBILITY_SERVICE_SHORT, componentShort)
+
+    val mergedFromEmpty = AdbPrivilegeManager.mergeEnabledAccessibilityServices(null)
+    assertEquals(AdbPrivilegeManager.ACCESSIBILITY_SERVICE_SHORT, mergedFromEmpty)
+
+    val mergedPreserved =
+      AdbPrivilegeManager.mergeEnabledAccessibilityServices(
+        "com.google.android.marvin.talkback/.TalkBackService:${AdbPrivilegeManager.ACCESSIBILITY_SERVICE_FULL}:com.other.app/.Svc"
+      )
+    assertEquals(
+      "com.google.android.marvin.talkback/.TalkBackService:com.other.app/.Svc:${AdbPrivilegeManager.ACCESSIBILITY_SERVICE_SHORT}",
+      mergedPreserved,
+    )
+
+    HotspotAutomationBridge.cancelPending()
+    val deferred = HotspotAutomationBridge.beginRequest(ToggleMode.ON, nowMs = 1_000L)
+    val active = HotspotAutomationBridge.activeRequest(nowMs = 2_000L)
+    assertTrue(active != null)
+    assertTrue(HotspotAutomationBridge.completeRequest(active!!, HotspotAutomationOutcome.CHANGED_ON))
+    assertTrue(deferred.isCompleted)
+    assertEquals(HotspotAutomationOutcome.CHANGED_ON, deferred.getCompleted())
+    assertTrue(HotspotAutomationBridge.activeRequest(nowMs = 2_500L) == null)
+  }
+
+  @Test
   fun `routine json export and import round-trip preserves expanded blocks`() {
     val original =
       Routine(
@@ -405,5 +514,119 @@ class ExampleRobolectricTest {
     assertEquals(DndTargetMode.PRIORITY, restored.first().actions[1].dndMode)
     assertEquals(MediaControlAction.NEXT, restored.first().actions[2].mediaControl)
     assertEquals(DelayUnit.MINUTES, restored.first().actions[4].delayUnit)
+  }
+
+  @Test
+  fun `routine revert planner reverses toggles, restores snapshot values, and appends custom exit actions`() {
+    val snapshot =
+      RoutineStateSnapshot(
+        ringerMode = RingerTargetMode.NORMAL,
+        streamVolumesPercent = mapOf(AudioStreamTarget.MUSIC to 35),
+        brightnessAuto = false,
+        brightnessPercent = 40,
+        screenTimeoutSeconds = 30,
+        rotationMode = RotationTargetMode.AUTO,
+        dndMode = DndTargetMode.OFF,
+      )
+
+    val routine =
+      Routine(
+        name = "Bluetooth Coche → Hotspot",
+        revertOnExit = true,
+        triggers = listOf(TriggerBlock(type = TriggerType.BLUETOOTH_DEVICE, btDeviceName = "CarBT")),
+        actions =
+          listOf(
+            ActionBlock(type = ActionType.TOGGLE_HOTSPOT, toggleMode = ToggleMode.ON),
+            ActionBlock(type = ActionType.TOGGLE_WIFI, toggleMode = ToggleMode.OFF),
+            ActionBlock(type = ActionType.FLASHLIGHT, flashlightOn = true, flashlightMode = ToggleMode.ON),
+            ActionBlock(type = ActionType.RINGER_MODE, ringerMode = RingerTargetMode.VIBRATE),
+            ActionBlock(type = ActionType.MEDIA_VOLUME, audioStream = AudioStreamTarget.MUSIC, volumePercent = 90),
+            ActionBlock(type = ActionType.SET_BRIGHTNESS, brightnessAuto = false, brightnessPercent = 95),
+            ActionBlock(type = ActionType.NOTIFICATION, notificationMessage = "Conectado"),
+          ),
+        exitActions =
+          listOf(
+            ActionBlock(type = ActionType.NOTIFICATION, notificationMessage = "Coche desconectado"),
+          ),
+      )
+
+    assertEquals(6, RoutineRevertPlanner.countReversibleActions(routine.actions))
+
+    val exitSteps = RoutineRevertPlanner.buildExitActionList(routine, snapshot)
+    assertEquals(7, exitSteps.size)
+
+    val hotspotRevert = exitSteps.first { it.type == ActionType.TOGGLE_HOTSPOT }
+    assertEquals(ToggleMode.OFF, hotspotRevert.toggleMode)
+
+    val wifiRevert = exitSteps.first { it.type == ActionType.TOGGLE_WIFI }
+    assertEquals(ToggleMode.ON, wifiRevert.toggleMode)
+
+    val flashRevert = exitSteps.first { it.type == ActionType.FLASHLIGHT }
+    assertEquals(ToggleMode.OFF, flashRevert.effectiveFlashlightMode())
+
+    val ringerRevert = exitSteps.first { it.type == ActionType.RINGER_MODE }
+    assertEquals(RingerTargetMode.NORMAL, ringerRevert.ringerMode)
+
+    val volumeRevert = exitSteps.first { it.type == ActionType.MEDIA_VOLUME }
+    assertEquals(35, volumeRevert.volumePercent)
+
+    val brightnessRevert = exitSteps.first { it.type == ActionType.SET_BRIGHTNESS }
+    assertFalse(brightnessRevert.brightnessAuto)
+    assertEquals(40, brightnessRevert.brightnessPercent)
+
+    // Custom exit notification is appended last and entry notification was not auto-reverted
+    assertEquals(ActionType.NOTIFICATION, exitSteps.last().type)
+    assertEquals("Coche desconectado", exitSteps.last().notificationMessage)
+
+    // When revertOnExit is false, only custom exitActions are planned
+    val customOnly = RoutineRevertPlanner.buildExitActionList(routine.copy(revertOnExit = false), snapshot)
+    assertEquals(1, customOnly.size)
+    assertEquals("Coche desconectado", customOnly.first().notificationMessage)
+  }
+
+  @Test
+  fun `routine json preserves revertOnExit and exitActions and imports legacy json cleanly`() {
+    val modern =
+      Routine(
+        name = "Coche Reversible",
+        revertOnExit = false,
+        triggers = listOf(TriggerBlock(type = TriggerType.BLUETOOTH_DEVICE, btDeviceName = "Mazda")),
+        actions = listOf(ActionBlock(type = ActionType.TOGGLE_HOTSPOT, toggleMode = ToggleMode.ON)),
+        exitActions =
+          listOf(
+            ActionBlock(type = ActionType.TOGGLE_HOTSPOT, toggleMode = ToggleMode.OFF),
+            ActionBlock(type = ActionType.SPEAK_TEXT, speechText = "Hotspot apagado"),
+          ),
+      )
+
+    val exported = RoutineJsonCodec.exportRoutines(listOf(modern))
+    val reimported = RoutineJsonCodec.importRoutines(exported)
+    assertEquals(1, reimported.size)
+    assertFalse(reimported.first().revertOnExit)
+    assertEquals(2, reimported.first().exitActions.size)
+    assertEquals(ToggleMode.OFF, reimported.first().exitActions[0].toggleMode)
+    assertEquals("Hotspot apagado", reimported.first().exitActions[1].speechText)
+
+    // Legacy JSON exported before revertOnExit/exitActions existed
+    val legacyJson =
+      """
+      [
+        {
+          "id": "legacy-1",
+          "name": "Rutina Antigua",
+          "triggers": [{"id": "t1", "type": "CHARGING_STATE"}],
+          "actions": [{"id": "a1", "type": "TOGGLE_WIFI", "toggleMode": "ON"}]
+        }
+      ]
+      """.trimIndent()
+    val legacyImported = RoutineJsonCodec.importRoutines(legacyJson)
+    assertEquals(1, legacyImported.size)
+    assertTrue(legacyImported.first().revertOnExit)
+    assertTrue(legacyImported.first().exitActions.isEmpty())
+
+    // Live device snapshot capture works cleanly in Robolectric
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val snapshot = ActionExecutor(context, DeviceTelemetryMonitor(context)).captureDeviceSnapshot()
+    assertTrue(snapshot.screenTimeoutSeconds in 15..1800)
   }
 }

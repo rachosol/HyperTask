@@ -169,7 +169,10 @@ enum class TriggerType(
     categoryRes = R.string.cat_apps_system,
     descriptionRes = R.string.trigger_notif_recv_desc,
     group = TriggerGroup.APPS_SYSTEM,
-  ),
+  );
+
+  val isContinuousState: Boolean
+    get() = this != NOTIFICATION_RECEIVED
 }
 
 enum class DeviceStateConditionType(@StringRes val labelRes: Int) {
@@ -269,7 +272,7 @@ data class TriggerBlock(
         val end = "%02d:%02d".format(endHour, endMinute)
         val days =
           if (daysOfWeek.size == 7) context.getString(R.string.summary_all_days)
-          else context.getString(R.string.summary_n_days, daysOfWeek.size)
+          else context.resources.getQuantityString(R.plurals.plural_days, daysOfWeek.size, daysOfWeek.size)
         context.getString(R.string.summary_time_window, start, end, days)
       }
       TriggerType.LOCATION_ZONE -> {
@@ -291,7 +294,7 @@ data class TriggerBlock(
             else R.string.summary_wifi_disconnected
           )
         val net = wifiSsid.ifBlank { context.getString(R.string.summary_wifi_any) }
-        "$verb $net"
+        context.getString(R.string.format_two_parts_space, verb, net)
       }
       TriggerType.HOTSPOT_STATE ->
         context.getString(
@@ -313,7 +316,7 @@ data class TriggerBlock(
             else R.string.summary_bt_disconnected
           )
         val dev = btDeviceName.ifBlank { context.getString(R.string.summary_bt_any) }
-        "$verb $dev"
+        context.getString(R.string.format_two_parts_space, verb, dev)
       }
       TriggerType.WIRED_HEADSET ->
         context.getString(
@@ -678,7 +681,7 @@ data class ActionBlock(
     when (type) {
       ActionType.NOTIFICATION -> {
         val msg = notificationMessage.ifBlank { context.getString(R.string.default_notif_message) }
-        "\"$notificationTitle\": $msg"
+        context.getString(R.string.summary_action_notification, notificationTitle, msg)
       }
       ActionType.RINGER_MODE ->
         context.getString(R.string.summary_action_ringer, context.getString(ringerMode.labelRes))
@@ -780,6 +783,8 @@ data class Routine(
   val logicOperator: LogicOperator = LogicOperator.ALL,
   val triggers: List<TriggerBlock> = emptyList(),
   val actions: List<ActionBlock> = emptyList(),
+  val revertOnExit: Boolean = true,
+  val exitActions: List<ActionBlock> = emptyList(),
   val lastRunAt: Long? = null,
   val runCount: Int = 0,
   val createdAt: Long = System.currentTimeMillis(),
@@ -855,4 +860,6 @@ data class RoutineTemplate(
   val logicOperator: LogicOperator,
   val triggers: List<TriggerBlock>,
   val actions: List<ActionBlock>,
+  val revertOnExit: Boolean = true,
+  val exitActions: List<ActionBlock> = emptyList(),
 )

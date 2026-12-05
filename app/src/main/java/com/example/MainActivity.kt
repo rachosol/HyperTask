@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -125,6 +126,13 @@ fun HyperTaskRoot(viewModel: MainViewModel = viewModel()) {
     }
     lifecycleOwner.lifecycle.addObserver(observer)
     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+  }
+
+  // Hot-reload localized templates, telemetry labels, TTS, and notification channels when locale changes
+  val configuration = LocalConfiguration.current
+  val localeTag = remember(configuration) { AppContainer.currentLocaleTag(configuration) }
+  LaunchedEffect(localeTag) {
+    viewModel.onLocaleChanged(localeTag)
   }
 
   LaunchedEffect(uiState.bannerMessage) {
@@ -238,8 +246,13 @@ fun HyperTaskRoot(viewModel: MainViewModel = viewModel()) {
           composable(HyperRoutes.STUDIO) {
             StudioScreen(
               uiState = uiState,
-              onUpdateMetadata = { name, accent, logic ->
-                viewModel.updateDraftMetadata(name = name, accent = accent, logicOperator = logic)
+              onUpdateMetadata = { name, accent, logic, revertOnExit ->
+                viewModel.updateDraftMetadata(
+                  name = name,
+                  accent = accent,
+                  logicOperator = logic,
+                  revertOnExit = revertOnExit,
+                )
               },
               onAddTrigger = viewModel::addTriggerBlock,
               onUpdateTrigger = viewModel::updateTriggerBlock,
@@ -249,10 +262,15 @@ fun HyperTaskRoot(viewModel: MainViewModel = viewModel()) {
               onUpdateAction = viewModel::updateActionBlock,
               onRemoveAction = viewModel::removeActionBlock,
               onMoveAction = viewModel::moveActionBlock,
+              onAddExitAction = viewModel::addExitActionBlock,
+              onUpdateExitAction = viewModel::updateExitActionBlock,
+              onRemoveExitAction = viewModel::removeExitActionBlock,
+              onMoveExitAction = viewModel::moveExitActionBlock,
               onSaveRoutine = {
                 viewModel.saveDraftRoutine { navigateTopLevel(HyperRoutes.ROUTINES) }
               },
               onTestRoutine = viewModel::testDraftRoutine,
+              onTestExitRoutine = viewModel::testDraftExitRoutine,
               onCaptureLocation = viewModel::captureCurrentLocationForTrigger,
               onRefreshTelemetry = viewModel::refreshTelemetry,
             )

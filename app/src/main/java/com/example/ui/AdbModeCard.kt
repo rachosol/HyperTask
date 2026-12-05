@@ -14,6 +14,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -168,7 +169,7 @@ fun AdbModeCard(
         }
       }
 
-      // Primary actions: Check permissions + Copy ADB command
+      // Primary actions: Verify permissions + Copy ADB command
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -177,18 +178,21 @@ fun AdbModeCard(
           onClick = onCheckPermissions,
           modifier = Modifier.weight(1f).testTag("adb_check_permissions_button"),
           shape = RoundedCornerShape(14.dp),
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
           colors =
             ButtonDefaults.buttonColors(
               containerColor =
                 if (isActive) accents.emerald else MaterialTheme.colorScheme.primary
             ),
         ) {
-          Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+          Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(6.dp))
           Text(
             text = stringResource(R.string.adb_btn_check),
+            style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
           )
         }
 
@@ -203,17 +207,20 @@ fun AdbModeCard(
           },
           modifier = Modifier.weight(1f).testTag("adb_copy_command_button"),
           shape = RoundedCornerShape(14.dp),
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
         ) {
           Icon(
             Icons.Rounded.ContentCopy,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
           )
           Spacer(Modifier.width(6.dp))
           Text(
             text = stringResource(R.string.adb_btn_copy_cmd),
+            style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
           )
         }
       }
@@ -288,6 +295,24 @@ fun AdbModeCard(
               modifier = Modifier.padding(10.dp),
             )
           }
+          GuideStepRow(
+            stepNumber = "4",
+            text = stringResource(R.string.adb_guide_step_4),
+            modifier = Modifier.testTag("adb_guide_step_4"),
+          )
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = accents.amber.copy(alpha = 0.10f),
+            border = BorderStroke(1.dp, accents.amber.copy(alpha = 0.32f)),
+            modifier = Modifier.fillMaxWidth().testTag("adb_disclaimer_card"),
+          ) {
+            Text(
+              text = stringResource(R.string.adb_disclaimer_text),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(10.dp),
+            )
+          }
         }
       }
     }
@@ -330,9 +355,9 @@ private fun PrivilegeStatusItem(label: String, granted: Boolean) {
 }
 
 @Composable
-private fun GuideStepRow(stepNumber: String, text: String) {
+private fun GuideStepRow(stepNumber: String, text: String, modifier: Modifier = Modifier) {
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth(),
     verticalAlignment = Alignment.Top,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {

@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,7 +131,7 @@ fun RoutinesScreen(
                   shape = RoundedCornerShape(50),
                 ) {
                   Text(
-                    stringResource(R.string.hero_status_active, activeCount),
+                    pluralStringResource(R.plurals.plural_active_routines, activeCount, activeCount),
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White,
@@ -234,7 +235,11 @@ fun RoutinesScreen(
               icon = Icons.Rounded.Bluetooth,
               label =
                 if (telemetry.bluetoothEnabled) {
-                  stringResource(R.string.telemetry_bt_paired, telemetry.pairedBluetoothDevices.size)
+                  pluralStringResource(
+                    R.plurals.plural_bt_paired_short,
+                    telemetry.pairedBluetoothDevices.size,
+                    telemetry.pairedBluetoothDevices.size,
+                  )
                 } else {
                   stringResource(R.string.telemetry_bt_off)
                 },
@@ -531,17 +536,26 @@ private fun RoutineCard(
             val metaText =
               if (routine.lastRunAt != null) {
                 val fmt = SimpleDateFormat("HH:mm · dd/MM", Locale.getDefault())
-                stringResource(
-                  R.string.routine_meta_executed,
+                pluralStringResource(
+                  R.plurals.plural_routine_runs,
+                  routine.runCount,
                   routine.runCount,
                   fmt.format(Date(routine.lastRunAt)),
                 )
               } else {
-                stringResource(
-                  R.string.routine_meta_counts,
-                  routine.triggers.size,
-                  routine.actions.size,
-                )
+                val condText =
+                  pluralStringResource(
+                    R.plurals.plural_conditions_count,
+                    routine.triggers.size,
+                    routine.triggers.size,
+                  )
+                val actText =
+                  pluralStringResource(
+                    R.plurals.plural_actions_count,
+                    routine.actions.size,
+                    routine.actions.size,
+                  )
+                stringResource(R.string.format_dot_pair, condText, actText)
               }
             Text(
               metaText,
@@ -580,7 +594,7 @@ private fun RoutineCard(
             color = act.type.accentColor().copy(alpha = 0.12f),
           ) {
             Text(
-              "→ ${stringResource(act.type.titleRes)}",
+              stringResource(R.string.chip_then_prefix, stringResource(act.type.titleRes)),
               modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
               style = MaterialTheme.typography.labelSmall,
               color = act.type.accentColor(),

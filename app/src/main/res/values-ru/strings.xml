@@ -1,0 +1,772 @@
+<resources>
+    <string name="app_name">HyperTask</string>
+    <string name="app_tagline">Сценарии и быстрые команды для HyperOS 4.0.3.0</string>
+    <string name="nav_routines">Сценарии</string>
+    <string name="nav_studio">Студия</string>
+    <string name="nav_monitor">Монитор</string>
+
+    <!-- Каналы уведомлений и движок -->
+    <string name="engine_channel_name">Движок сценариев HyperTask</string>
+    <string name="engine_channel_desc">Поддерживает локальные триггеры батареи, Wi-Fi, Bluetooth и расписания в фоне.</string>
+    <string name="alerts_channel_name">Оповещения автоматизации</string>
+    <string name="alerts_channel_desc">Уведомления, создаваемые блоками ваших сценариев.</string>
+    <string name="engine_notification_title">Движок HyperTask активен</string>
+    <string name="engine_notification_text">Отслеживание локальных триггеров в HyperOS</string>
+
+    <!-- Логические операторы -->
+    <string name="logic_all_label">Все условия (И)</string>
+    <string name="logic_all_badge">И</string>
+    <string name="logic_any_label">Любое условие (ИЛИ)</string>
+    <string name="logic_any_badge">ИЛИ</string>
+    <string name="logic_chip_prefix">Логика %1$s</string>
+
+    <!-- Типы триггеров -->
+    <string name="trigger_time_title">Время и дни</string>
+    <string name="trigger_time_cat">Время</string>
+    <string name="trigger_time_desc">Запускает сценарий в заданный интервал времени и дни недели</string>
+
+    <string name="trigger_location_title">Геолокация GPS</string>
+    <string name="trigger_location_cat">Локация</string>
+    <string name="trigger_location_desc">При входе или выходе из настроенной географической зоны</string>
+
+    <string name="trigger_wifi_title">Сеть Wi-Fi</string>
+    <string name="trigger_wifi_cat">Сеть</string>
+    <string name="trigger_wifi_desc">При подключении или отключении от SSID или любой сети Wi-Fi</string>
+
+    <string name="trigger_bt_title">Bluetooth</string>
+    <string name="trigger_bt_cat">Сеть</string>
+    <string name="trigger_bt_desc">При подключении сопряжённого Bluetooth-устройства или включении BT</string>
+
+    <string name="trigger_battery_title">Уровень заряда</string>
+    <string name="trigger_battery_cat">Питание</string>
+    <string name="trigger_battery_desc">Когда заряд батареи выше или ниже заданного порога</string>
+
+    <string name="trigger_charging_title">Состояние зарядки</string>
+    <string name="trigger_charging_cat">Питание</string>
+    <string name="trigger_charging_desc">При подключении или отключении зарядного устройства</string>
+
+    <string name="trigger_device_state_title">Состояние HyperOS</string>
+    <string name="trigger_device_state_cat">Система</string>
+    <string name="trigger_device_state_desc">Энергосбережение, тёмная тема, режим звука или активный экран</string>
+
+    <!-- Условия состояния устройства -->
+    <string name="device_state_power_save">Энергосбережение активно</string>
+    <string name="device_state_dark_mode">Тёмная тема активна</string>
+    <string name="device_state_silent_vibrate">Без звука или вибрация</string>
+    <string name="device_state_screen_on">Экран включён / используется</string>
+
+    <!-- Типы действий -->
+    <string name="action_notification_title">Уведомление HyperOS</string>
+    <string name="action_notification_cat">Оповещения</string>
+    <string name="action_notification_desc">Показывает настраиваемое системное уведомление</string>
+
+    <string name="action_ringer_title">Режим звука</string>
+    <string name="action_ringer_cat">Аудио</string>
+    <string name="action_ringer_desc">Переключает между обычным режимом, вибрацией и без звука</string>
+
+    <string name="action_volume_title">Громкость</string>
+    <string name="action_volume_cat">Аудио</string>
+    <string name="action_volume_desc">Задаёт громкость мультимедиа, будильника или звонка</string>
+
+    <string name="action_flashlight_title">Фонарик</string>
+    <string name="action_flashlight_cat">Устройство</string>
+    <string name="action_flashlight_desc">Включает или выключает светодиодную вспышку телефона</string>
+
+    <string name="action_vibrate_title">Виброотклик</string>
+    <string name="action_vibrate_cat">Устройство</string>
+    <string name="action_vibrate_desc">Воспроизводит тактильный шаблон вибрации</string>
+
+    <string name="action_launch_app_title">Открыть приложение</string>
+    <string name="action_launch_app_cat">Приложения</string>
+    <string name="action_launch_app_desc">Запускает выбранное установленное приложение</string>
+
+    <string name="action_speak_title">Озвучить текст</string>
+    <string name="action_speak_cat">Голос</string>
+    <string name="action_speak_desc">Произносит сообщение с помощью синтезатора речи</string>
+
+    <string name="action_panel_title">Панель системы</string>
+    <string name="action_panel_cat">HyperOS</string>
+    <string name="action_panel_desc">Открывает быстрые настройки Wi-Fi, Bluetooth или питания</string>
+
+    <string name="action_hyper_profile_title">Профиль HyperOS</string>
+    <string name="action_hyper_profile_cat">HyperOS</string>
+    <string name="action_hyper_profile_desc">Применяет готовый профиль (Ночь, Игры, Экономия, Фокус)</string>
+
+    <string name="action_delay_title">Пауза</string>
+    <string name="action_delay_cat">Управление</string>
+    <string name="action_delay_desc">Приостанавливает выполнение перед следующим блоком</string>
+
+    <!-- Варианты перечислений -->
+    <string name="ringer_normal">Обычный</string>
+    <string name="ringer_vibrate">Вибрация</string>
+    <string name="ringer_silent">Без звука</string>
+
+    <string name="stream_music">Мультимедиа</string>
+    <string name="stream_alarm">Будильник</string>
+    <string name="stream_ring">Звонок</string>
+
+    <string name="vibrate_short">Короткий импульс</string>
+    <string name="vibrate_double">Двойной отклик</string>
+    <string name="vibrate_heartbeat">Пульс HyperOS</string>
+
+    <string name="panel_wifi">Панель Wi-Fi</string>
+    <string name="panel_bluetooth">Настройки Bluetooth</string>
+    <string name="panel_battery">Батарея и экономия</string>
+    <string name="panel_display">Экран и яркость</string>
+
+    <string name="profile_night">Ночной режим</string>
+    <string name="profile_gaming">Игровой режим</string>
+    <string name="profile_saver">Макс. экономия</string>
+    <string name="profile_work">Режим фокуса</string>
+
+    <!-- Краткие описания блоков -->
+    <string name="summary_all_days">Каждый день</string>
+    <string name="summary_n_days">%1$d дн.</string>
+    <string name="summary_time_window">%1$s – %2$s · %3$s</string>
+    <string name="summary_enter_prefix">Вход в</string>
+    <string name="summary_exit_prefix">Выход из</string>
+    <string name="summary_location_no_coords">%1$s %2$s (без координат)</string>
+    <string name="summary_location_coords">%1$s %2$s (%3$d м)</string>
+    <string name="summary_wifi_connected">Подключено к</string>
+    <string name="summary_wifi_disconnected">Отключено от</string>
+    <string name="summary_wifi_any">любой сети Wi-Fi</string>
+    <string name="summary_bt_connected">Подключено к</string>
+    <string name="summary_bt_disconnected">Отключено от</string>
+    <string name="summary_bt_any">любому BT-устройству</string>
+    <string name="summary_battery_below">Не выше</string>
+    <string name="summary_battery_above">Не ниже</string>
+    <string name="summary_battery_format">Заряд %1$s %2$d%%</string>
+    <string name="summary_charging_on">Зарядка подключена</string>
+    <string name="summary_charging_off">От батареи</string>
+
+    <string name="summary_action_ringer">Звук → %1$s</string>
+    <string name="summary_action_volume">%1$s на %2$d%%</string>
+    <string name="summary_action_flash_on">Включить фонарик</string>
+    <string name="summary_action_flash_off">Выключить фонарик</string>
+    <string name="summary_action_vibrate">Вибрация: %1$s</string>
+    <string name="summary_action_launch_pick">Выбрать приложение…</string>
+    <string name="summary_action_launch_app">Открыть %1$s</string>
+    <string name="summary_action_speak">Сказать: «%1$s»</string>
+    <string name="summary_action_panel">Открыть %1$s</string>
+    <string name="summary_action_profile">Применить %1$s</string>
+    <string name="summary_action_delay">Ждать %1$d с</string>
+
+    <!-- Значения по умолчанию и шаблоны -->
+    <string name="default_routine_name">Новый сценарий HyperOS</string>
+    <string name="default_routine_fallback">Сценарий HyperOS</string>
+    <string name="default_zone_name">Моя зона</string>
+    <string name="default_notif_message">Сценарий успешно выполнен</string>
+    <string name="default_select_app">Выбрать приложение</string>
+    <string name="default_speech_text">Сценарий HyperTask активирован</string>
+
+    <string name="tpl_night_title">Ночной режим HyperOS</string>
+    <string name="tpl_night_subtitle">23:00–07:00 + Зарядка → Без звука и ночной профиль</string>
+    <string name="tpl_night_notif_title">Спокойной ночи</string>
+    <string name="tpl_night_notif_msg">Ночной режим HyperOS включён автоматически.</string>
+
+    <string name="tpl_battery_title">Экономия заряда &lt;20%</string>
+    <string name="tpl_battery_subtitle">Батарея ≤ 20% → Выкл. фонарик, вибрация и сигнал</string>
+    <string name="tpl_battery_notif_title">Низкий заряд (20%)</string>
+    <string name="tpl_battery_notif_msg">Применён профиль экономии HyperOS.</string>
+
+    <string name="tpl_bt_title">Bluetooth-аудио</string>
+    <string name="tpl_bt_subtitle">Подключение BT → Мультимедиа 80% и виброотклик</string>
+    <string name="tpl_bt_notif_title">Bluetooth-аудио готово</string>
+    <string name="tpl_bt_notif_msg">Громкость мультимедиа установлена на 80%.</string>
+
+    <string name="tpl_home_title">Возвращение домой</string>
+    <string name="tpl_home_subtitle">Wi-Fi подключён → Обычный звук и голосовое приветствие</string>
+    <string name="tpl_home_speech">Добро пожаловать домой. Включён обычный режим звука.</string>
+
+    <!-- Экран сценариев -->
+    <string name="hero_banner_cd">Баннер автоматизации HyperTask</string>
+    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d активн.</string>
+    <string name="hero_engine_on">Движок 24/7 ВКЛ</string>
+    <string name="hero_engine_manual">Вручную</string>
+    <string name="hero_subtitle">Умные сценарии и визуальные блоки для вашего устройства</string>
+    <string name="btn_create_routine">Создать сценарий</string>
+    <string name="btn_evaluate_now">Проверить сейчас</string>
+    <string name="telemetry_wifi_connected">Wi-Fi подключён</string>
+    <string name="telemetry_wifi_active">Wi-Fi вкл.</string>
+    <string name="telemetry_wifi_off">Wi-Fi выкл.</string>
+    <string name="telemetry_label_network">Сеть</string>
+    <string name="telemetry_label_bluetooth">Bluetooth</string>
+    <string name="telemetry_bt_paired">Сопр.: %1$d</string>
+    <string name="telemetry_bt_off">BT выкл.</string>
+    <string name="telemetry_label_clock">Часы</string>
+    <string name="charging_ac">Сеть (AC)</string>
+    <string name="charging_usb">USB</string>
+    <string name="charging_wireless">Беспроводная</string>
+    <string name="charging_active">Зарядка</string>
+    <string name="charging_battery">Батарея</string>
+    <string name="section_templates">Быстрые шаблоны HyperOS</string>
+    <string name="templates_hint">Добавление в 1 касание</string>
+    <string name="btn_use">Добавить</string>
+    <string name="btn_edit">Изменить</string>
+    <string name="section_your_routines">Ваши сценарии (%1$d)</string>
+    <string name="routines_edit_hint">Нажмите на карточку для настройки блоков</string>
+    <string name="empty_illustration_cd">Иллюстрация модульных блоков</string>
+    <string name="empty_routines_title">Сценарии ещё не созданы</string>
+    <string name="empty_routines_desc">Откройте Студию, чтобы перетащить блоки Локации, Времени, Wi-Fi или Bluetooth, либо выберите шаблон выше.</string>
+    <string name="btn_open_studio">Открыть Студию блоков</string>
+    <string name="routine_meta_executed">Запусков: %1$d · Посл. %2$s</string>
+    <string name="routine_meta_counts">%1$d усл. · %2$d действ.</string>
+    <string name="chip_if_prefix">ЕСЛИ: %1$s</string>
+    <string name="btn_run_now">Запустить</string>
+    <string name="cd_delete_routine">Удалить сценарий</string>
+    <string name="cd_new_routine">Новый сценарий</string>
+
+    <!-- Экран Студии -->
+    <string name="studio_title">Студия блоков</string>
+    <string name="btn_test">Тест</string>
+    <string name="btn_testing">Тест…</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="label_routine_name">Название сценария</string>
+    <string name="badge_if">ЕСЛИ</string>
+    <string name="zone_if_title">При совпадении (%1$s)</string>
+    <string name="drop_here_hint">Отпустите здесь для добавления!</string>
+    <string name="empty_if_drop">Отпустите блок здесь, чтобы добавить условие</string>
+    <string name="empty_if_idle">Перетащите или нажмите на блок условия ниже</string>
+    <string name="flow_bridge_label">▼  ТО ВЫПОЛНИТЬ ПО ПОРЯДКУ  ▼</string>
+    <string name="badge_then">ТО</string>
+    <string name="zone_then_title">Порядок действий (%1$d)</string>
+    <string name="empty_then_drop">Отпустите здесь, чтобы добавить действие</string>
+    <string name="empty_then_idle">Перетащите или нажмите на блоки действий</string>
+    <string name="connector_then">ДАЛЕЕ</string>
+    <string name="cd_reorder_block">Удерживайте и перетащите для изменения порядка</string>
+    <string name="cd_configure_block">Настроить блок</string>
+    <string name="cd_remove_block">Удалить блок</string>
+    <string name="palette_title">Палитра блоков</string>
+    <string name="palette_hint">Перетащите на холст или нажмите +</string>
+    <string name="palette_conditions">Условия (ЕСЛИ)</string>
+    <string name="palette_actions">Действия (ТО)</string>
+    <string name="cd_add_block">Добавить: %1$s</string>
+
+    <!-- Окна настройки блоков -->
+    <string name="btn_save_block">Сохранить блок</string>
+    <string name="btn_save_action">Сохранить действие</string>
+    <string name="time_start">Начало</string>
+    <string name="time_end">Конец</string>
+    <string name="active_days">Активные дни</string>
+    <string name="cd_dec_hour">Уменьшить час</string>
+    <string name="cd_inc_hour">Увеличить час</string>
+    <string name="day_mon">Пн</string>
+    <string name="day_tue">Вт</string>
+    <string name="day_wed">Ср</string>
+    <string name="day_thu">Чт</string>
+    <string name="day_fri">Пт</string>
+    <string name="day_sat">Сб</string>
+    <string name="day_sun">Вс</string>
+    <string name="label_zone_name">Название зоны (напр. Дом, Офис)</string>
+    <string name="chip_on_enter">При входе</string>
+    <string name="chip_on_exit">При выходе</string>
+    <string name="detection_radius">Радиус обнаружения: %1$d м</string>
+    <string name="coords_none">Координаты не заданы</string>
+    <string name="coords_label">Координаты: %1$s</string>
+    <string name="btn_capturing_gps">Получение сигнала GPS…</string>
+    <string name="btn_capture_gps">Зафиксировать текущую локацию</string>
+    <string name="chip_wifi_connected">Подключено к Wi-Fi</string>
+    <string name="chip_wifi_disconnected">Отключено</string>
+    <string name="label_wifi_ssid">Имя сети SSID (пусто = любая)</string>
+    <string name="btn_use_current_wifi">Использовать текущий Wi-Fi: %1$s</string>
+    <string name="chip_bt_connect">При подключении</string>
+    <string name="chip_bt_disconnect">При отключении</string>
+    <string name="btn_grant_bt_perm">Разрешить Bluetooth для списка устройств</string>
+    <string name="paired_devices_title">Сопряжённые устройства</string>
+    <string name="any_bt_device">Любое Bluetooth-устройство</string>
+    <string name="label_bt_device_name">Имя устройства (пусто = любое)</string>
+    <string name="chip_battery_below">Меньше или равно</string>
+    <string name="chip_battery_above">Больше или равно</string>
+    <string name="battery_threshold_label">Порог: %1$d%%</string>
+    <string name="chip_charger_connected">Зарядка подключена</string>
+    <string name="chip_charger_disconnected">Отключена (батарея)</string>
+    <string name="label_notif_title">Заголовок уведомления</string>
+    <string name="label_notif_msg">Сообщение</string>
+    <string name="btn_open_dnd_settings">Разрешить «Не беспокоить» (для полной тишины)</string>
+    <string name="target_volume_label">Целевая громкость: %1$d%%</string>
+    <string name="chip_flash_on">Включить фонарик</string>
+    <string name="chip_flash_off">Выключить фонарик</string>
+    <string name="label_search_app">Поиск установленного приложения</string>
+    <string name="cd_selected">Выбрано</string>
+    <string name="label_speech_phrase">Фраза для озвучивания</string>
+    <string name="pause_duration_label">Длительность паузы: %1$d с</string>
+
+    <!-- Экран Монитора -->
+    <string name="engine_card_title">Движок HyperTask 24/7</string>
+    <string name="engine_card_desc">Отслеживает события батареи, зарядки, Wi-Fi, Bluetooth и расписания в фоне</string>
+    <string name="sensors_card_title">Датчики устройства в реальном времени</string>
+    <string name="cd_refresh_sensors">Обновить датчики</string>
+    <string name="sensor_power_title">Питание и батарея</string>
+    <string name="sensor_power_value">%1$d%% · %2$s</string>
+    <string name="sensor_wifi_title">Сеть Wi-Fi</string>
+    <string name="sensor_wifi_ssid">Подключено к «%1$s»</string>
+    <string name="sensor_wifi_no_ssid">Wi-Fi подключён (разрешите геолокацию для SSID)</string>
+    <string name="sensor_wifi_enabled">Включён, без подключения</string>
+    <string name="sensor_wifi_off">Выключен</string>
+    <string name="sensor_bt_title">Bluetooth</string>
+    <string name="sensor_bt_on">Включён · сопряжённых: %1$d</string>
+    <string name="sensor_bt_off">Выключен</string>
+    <string name="sensor_location_title">Геолокация GPS</string>
+    <string name="sensor_location_waiting">Разрешение есть · Ожидание GPS</string>
+    <string name="sensor_location_pending">Требуется разрешение на геолокацию</string>
+    <string name="sensor_hyperos_title">Состояние HyperOS</string>
+    <string name="sensor_hyperos_value">Звук: %1$s · Экономия: %2$s · Тёмная: %3$s</string>
+    <string name="bool_yes">Да</string>
+    <string name="bool_no">Нет</string>
+    <string name="btn_grant_sensor_perms">Выдать разрешения Геолокации, BT и Уведомлений</string>
+    <string name="backup_card_title">Резервная копия сценариев (JSON)</string>
+    <string name="btn_export">Экспорт</string>
+    <string name="btn_import">Импорт</string>
+    <string name="logs_title">Журнал выполнения (%1$d)</string>
+    <string name="cd_clear_logs">Очистить журнал</string>
+    <string name="logs_empty">Запусков пока нет. Протестируйте или выполните сценарий, чтобы увидеть журнал здесь.</string>
+
+    <!-- Сообщения обратной связи -->
+    <string name="msg_backup_exported">Резервная копия успешно сохранена</string>
+    <string name="msg_backup_save_error">Не удалось сохранить файл</string>
+    <string name="msg_backup_read_error">Не удалось прочитать JSON-файл</string>
+    <string name="msg_template_added">Шаблон «%1$s» добавлен в ваши сценарии</string>
+    <string name="msg_need_blocks">Добавьте хотя бы 1 условие (ЕСЛИ) и 1 действие (ТО)</string>
+    <string name="msg_routine_saved">Сценарий «%1$s» сохранён</string>
+    <string name="msg_need_action_test">Добавьте хотя бы одно действие для теста</string>
+    <string name="msg_test_completed">Тест завершён: %1$s</string>
+    <string name="msg_routine_deleted">Сценарий «%1$s» удалён</string>
+    <string name="msg_engine_enabled">Фоновый движок включён</string>
+    <string name="msg_engine_disabled">Фоновый движок остановлен</string>
+    <string name="msg_eval_triggered">Сработало сценариев: %1$d</string>
+    <string name="msg_eval_none">Условия проверены: сейчас ни один активный сценарий не совпадает</string>
+    <string name="msg_logs_cleared">Журнал выполнения очищен</string>
+    <string name="msg_invalid_json">Файл не содержит корректных сценариев HyperTask</string>
+    <string name="msg_imported_count">Успешно импортировано сценариев: %1$d</string>
+    <string name="msg_need_location_perm">Выдайте разрешение на геолокацию для записи координат</string>
+    <string name="msg_location_unavailable">Служба геолокации недоступна</string>
+    <string name="msg_enable_gps">Включите GPS на устройстве для определения зоны</string>
+    <string name="msg_coords_set">Координаты заданы: %1$s, %2$s</string>
+    <string name="msg_gps_retry">Не удалось получить сигнал GPS; повторите попытку</string>
+
+    <string name="exec_no_actions">Блоки действий не настроены</string>
+    <string name="exec_app_bg_skipped">Приложение пропущено в фоне (%1$s)</string>
+    <string name="exec_panel_bg_skipped">Панель пропущена в фоне (%1$s)</string>
+    <string name="exec_delay">Пауза %1$d с</string>
+    <string name="exec_notif_missing_perm">Уведомление пропущено (нет разрешения)</string>
+    <string name="exec_notif_sent">Уведомление отправлено</string>
+    <string name="exec_ringer_dnd_fallback">Вибрация (нужно право «Не беспокоить» для полной тишины)</string>
+    <string name="exec_ringer_no_perm">Нет разрешения на управление звуком</string>
+    <string name="exec_ringer_set">Звук: %1$s</string>
+    <string name="exec_ringer_error">Внимание: не удалось изменить режим звука</string>
+    <string name="exec_volume_set">%1$s на %2$d%%</string>
+    <string name="exec_volume_error">Внимание: громкость заблокирована режимом «Не беспокоить»</string>
+    <string name="exec_flash_unavailable">Фонарик недоступен</string>
+    <string name="exec_flash_no_hw">Вспышка не обнаружена</string>
+    <string name="exec_flash_on">Фонарик включён</string>
+    <string name="exec_flash_off">Фонарик выключен</string>
+    <string name="exec_flash_error">Фонарик недоступен на этом устройстве</string>
+    <string name="exec_vibrate_no_hw">Вибромотор недоступен</string>
+    <string name="exec_vibrate_done">Вибрация: %1$s</string>
+    <string name="exec_app_none">Приложение не выбрано</string>
+    <string name="exec_app_not_found">Не удалось найти %1$s</string>
+    <string name="exec_app_opened">Запуск %1$s</string>
+    <string name="exec_tts_empty">Пустой текст для озвучивания</string>
+    <string name="exec_tts_init">Инициализация синтезатора речи</string>
+    <string name="exec_tts_spoken">Голос: «%1$s»</string>
+    <string name="exec_panel_opened">Открыто: %1$s</string>
+    <string name="exec_panel_unsupported">Неподдерживаемая панель</string>
+    <string name="exec_profile_night">Ночной профиль HyperOS</string>
+    <string name="exec_profile_gaming">Игровой профиль HyperOS</string>
+    <string name="exec_profile_saver">Профиль экономии HyperOS</string>
+    <string name="exec_profile_work">Профиль фокуса HyperOS</string>
+
+    <string name="src_manual">Ручной запуск</string>
+    <string name="src_manual_check">Ручная проверка</string>
+    <string name="src_auto_eval">Автопроверка</string>
+    <string name="src_charger_on">Зарядка подключена</string>
+    <string name="src_charger_off">Зарядка отключена</string>
+    <string name="src_battery_change">Изменение заряда</string>
+    <string name="src_system_event">Системное событие</string>
+    <string name="src_event_prefix">Событие: %1$s</string>
+
+    <!-- Расширенная Студия и категории -->
+    <string name="notif_listener_label">Триггер уведомлений HyperTask</string>
+    <string name="studio_counts_badge">%1$d ЕСЛИ · %2$d ТО</string>
+    <string name="label_tag_color">Цвет метки</string>
+    <string name="label_condition_logic">Логика условий</string>
+    <string name="btn_expand_palette">Развернуть</string>
+    <string name="btn_collapse_palette">Свернуть</string>
+    <string name="palette_search_placeholder">Поиск условия или действия…</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+    <string name="palette_no_results">Подходящие блоки не найдены</string>
+
+    <string name="cat_all">Все</string>
+    <string name="cat_connectivity">Связь</string>
+    <string name="cat_audio">Аудио и медиа</string>
+    <string name="cat_device">Устройство</string>
+    <string name="cat_time_location">Время и место</string>
+    <string name="cat_apps_system">Приложения</string>
+    <string name="cat_display">Экран</string>
+    <string name="cat_sound_media">Звук и медиа</string>
+    <string name="cat_utilities">Утилиты</string>
+    <string name="cat_system">Система</string>
+
+    <!-- Новые триггеры -->
+    <string name="trigger_hotspot_title">Точка доступа Wi-Fi</string>
+    <string name="trigger_hotspot_desc">Когда переносная точка доступа включена или выключена</string>
+    <string name="trigger_mobile_data_title">Мобильные данные</string>
+    <string name="trigger_mobile_data_desc">Когда мобильный интернет включён, выключен или в сети 4G / 5G</string>
+    <string name="trigger_airplane_title">Режим полёта</string>
+    <string name="trigger_airplane_desc">Когда режим полёта включён или выключен</string>
+    <string name="trigger_vpn_title">Активный VPN</string>
+    <string name="trigger_vpn_desc">Когда VPN-соединение активно или отключено</string>
+    <string name="trigger_nfc_title">Состояние NFC</string>
+    <string name="trigger_nfc_desc">Когда модуль NFC включён или выключен</string>
+    <string name="trigger_headset_title">Проводная гарнитура</string>
+    <string name="trigger_headset_desc">При подключении или отключении проводных / USB-C наушников</string>
+    <string name="trigger_media_play_title">Воспроизведение</string>
+    <string name="trigger_media_play_desc">Когда музыка или аудио воспроизводится или на паузе</string>
+    <string name="trigger_screen_title">Состояние экрана</string>
+    <string name="trigger_screen_desc">Когда экран включён, выключен или разблокирован</string>
+    <string name="trigger_orientation_title">Ориентация</string>
+    <string name="trigger_orientation_desc">Когда телефон в портретном или альбомном режиме</string>
+    <string name="trigger_brightness_title">Уровень яркости</string>
+    <string name="trigger_brightness_desc">Когда яркость экрана выше или ниже заданного процента</string>
+    <string name="trigger_app_event_title">Запуск / выход из приложения</string>
+    <string name="trigger_app_event_desc">Когда выбранное приложение открывается или закрывается</string>
+    <string name="trigger_notif_recv_title">Получено уведомление</string>
+    <string name="trigger_notif_recv_desc">При получении уведомления от приложения или с ключевым словом</string>
+
+    <!-- Новые параметры триггеров -->
+    <string name="device_state_dnd">Режим «Не беспокоить» активен</string>
+    <string name="charging_target_any">Любая зарядка подключена</string>
+    <string name="charging_target_wired">Проводная зарядка (AC/USB)</string>
+    <string name="charging_target_wireless">Беспроводная зарядка</string>
+    <string name="charging_target_off">Отключено (от батареи)</string>
+    <string name="mobile_data_on">Мобильные данные ВКЛ</string>
+    <string name="mobile_data_off">Мобильные данные ВЫКЛ</string>
+    <string name="mobile_data_4g">Сеть 4G / LTE</string>
+    <string name="mobile_data_5g">Сеть 5G NR</string>
+    <string name="screen_mode_on">Экран включён</string>
+    <string name="screen_mode_off">Экран выключен</string>
+    <string name="screen_mode_unlocked">Устройство разблокировано</string>
+    <string name="orientation_portrait">Портретная</string>
+    <string name="orientation_landscape">Альбомная</string>
+    <string name="app_event_opened">Приложение открыто</string>
+    <string name="app_event_closed">Приложение закрыто</string>
+    <string name="any_app">Любое приложение</string>
+    <string name="brightness_threshold_label">Порог яркости: %1$d%%</string>
+    <string name="label_notif_keyword">Ключевое слово (пусто = любое)</string>
+    <string name="btn_grant_phone_perm">Разрешить состояние сети для определения 4G/5G</string>
+    <string name="btn_grant_usage_access">Включить доступ к статистике использования</string>
+    <string name="btn_grant_notif_listener">Включить доступ к уведомлениям</string>
+
+    <string name="summary_hotspot_on">Точка доступа ВКЛ</string>
+    <string name="summary_hotspot_off">Точка доступа ВЫКЛ</string>
+    <string name="summary_airplane_on">Режим полёта ВКЛ</string>
+    <string name="summary_airplane_off">Режим полёта ВЫКЛ</string>
+    <string name="summary_vpn_on">VPN подключён</string>
+    <string name="summary_vpn_off">VPN отключён</string>
+    <string name="summary_nfc_on">NFC включён</string>
+    <string name="summary_nfc_off">NFC выключен</string>
+    <string name="summary_headset_on">Гарнитура подключена</string>
+    <string name="summary_headset_off">Гарнитура отключена</string>
+    <string name="summary_media_playing">Медиа воспроизводится</string>
+    <string name="summary_media_paused">Медиа на паузе</string>
+    <string name="summary_brightness_format">Яркость %1$s %2$d%%</string>
+    <string name="summary_app_opened">При открытии %1$s</string>
+    <string name="summary_app_closed">При закрытии %1$s</string>
+    <string name="summary_notif_from_app">Уведомление от %1$s</string>
+    <string name="summary_notif_keyword">Уведомление (%1$s): «%2$s»</string>
+
+    <!-- Новые действия -->
+    <string name="action_hotspot_title">Точка доступа Wi-Fi</string>
+    <string name="action_hotspot_desc">Переключает точку доступа или открывает панель модема</string>
+    <string name="action_wifi_title">Переключить Wi-Fi</string>
+    <string name="action_wifi_desc">Включает/выключает Wi-Fi или открывает быструю панель</string>
+    <string name="action_bt_title">Переключить Bluetooth</string>
+    <string name="action_bt_desc">Включает/выключает Bluetooth или открывает настройки</string>
+    <string name="action_brightness_title">Яркость экрана</string>
+    <string name="action_brightness_desc">Устанавливает точную яркость или автояркость</string>
+    <string name="action_timeout_title">Тайм-аут экрана</string>
+    <string name="action_timeout_desc">Изменяет время до автовыключения экрана</string>
+    <string name="action_dark_mode_title">Тёмная тема</string>
+    <string name="action_dark_mode_desc">Переключает тёмную тему или открывает настройки экрана HyperOS</string>
+    <string name="action_reading_mode_title">Режим чтения / Ночной свет</string>
+    <string name="action_reading_mode_desc">Открывает фильтр синего света и режим чтения</string>
+    <string name="action_rotation_title">Поворот экрана</string>
+    <string name="action_rotation_desc">Фиксирует портретную/альбомную ориентацию или автоповорот</string>
+    <string name="action_media_ctrl_title">Управление медиа</string>
+    <string name="action_media_ctrl_desc">Пауза/воспроизведение, следующий, предыдущий трек или стоп</string>
+    <string name="action_dnd_title">Не беспокоить</string>
+    <string name="action_dnd_desc">Включает тишину, приоритет, только будильники или отключает</string>
+    <string name="action_open_url_title">Открыть URL</string>
+    <string name="action_open_url_desc">Открывает веб-ссылку в браузере по умолчанию</string>
+    <string name="action_clipboard_title">Копировать в буфер</string>
+    <string name="action_clipboard_desc">Копирует текст или динамические переменные в буфер обмена</string>
+    <string name="action_run_routine_title">Запустить сценарий</string>
+    <string name="action_run_routine_desc">Выполняет другой сохранённый сценарий по цепочке</string>
+
+    <!-- Параметры новых действий -->
+    <string name="stream_notification">Уведомления</string>
+    <string name="vibrate_long">Длинный сигнал</string>
+    <string name="panel_mobile_data">Мобильные данные</string>
+    <string name="panel_airplane">Режим полёта</string>
+    <string name="panel_hotspot">Точка доступа и модем</string>
+    <string name="panel_nfc">Настройки NFC</string>
+    <string name="toggle_on">Включить</string>
+    <string name="toggle_off">Выключить</string>
+    <string name="toggle_switch">Переключить</string>
+    <string name="media_ctrl_play_pause">Воспроизведение / Пауза</string>
+    <string name="media_ctrl_next">Следующий трек</string>
+    <string name="media_ctrl_prev">Предыдущий трек</string>
+    <string name="media_ctrl_stop">Остановить</string>
+    <string name="dnd_off">Отключить</string>
+    <string name="dnd_priority">Только важные</string>
+    <string name="dnd_alarms">Только будильники</string>
+    <string name="dnd_total">Полная тишина</string>
+    <string name="rotation_auto">Автоповорот</string>
+    <string name="rotation_portrait">Закрепить портрет</string>
+    <string name="rotation_landscape">Закрепить альбом</string>
+    <string name="unit_seconds">Секунды</string>
+    <string name="unit_minutes">Минуты</string>
+    <string name="default_clipboard_text">HyperTask · {time} · {battery}</string>
+
+    <string name="hint_android_panel_fallback">Когда Android/HyperOS ограничивает скрытое переключение, HyperTask автоматически открывает нужную быструю панель.</string>
+    <string name="btn_grant_write_settings">Разрешить изменение системных настроек</string>
+    <string name="label_brightness_auto">Автояркость</string>
+    <string name="target_brightness_label">Целевая яркость: %1$d%%</string>
+    <string name="timeout_sec_short">%1$d с</string>
+    <string name="timeout_min_short">%1$d мин</string>
+    <string name="label_url_input">URL для открытия (напр. https://example.com)</string>
+    <string name="label_clipboard_input">Текст для копирования</string>
+    <string name="label_insert_variable">Вставить переменную:</string>
+    <string name="pause_duration_min_label">Длительность паузы: %1$d мин</string>
+    <string name="no_other_routines_hint">Сначала сохраните другой сценарий, чтобы вызывать его из этого блока.</string>
+
+    <string name="summary_action_flash_toggle">Переключить фонарик</string>
+    <string name="summary_action_delay_min">Ждать %1$d мин</string>
+    <string name="summary_action_hotspot">Точка доступа → %1$s</string>
+    <string name="summary_action_wifi">Wi-Fi → %1$s</string>
+    <string name="summary_action_bt">Bluetooth → %1$s</string>
+    <string name="summary_action_brightness_auto">Яркость → Авто</string>
+    <string name="summary_action_brightness">Яркость → %1$d%%</string>
+    <string name="summary_action_timeout_sec">Сон экрана: %1$d с</string>
+    <string name="summary_action_timeout_min">Сон экрана: %1$d мин</string>
+    <string name="summary_action_dark_mode">Тёмная тема → %1$s</string>
+    <string name="summary_action_reading_mode">Режим чтения → %1$s</string>
+    <string name="summary_action_dnd">Не беспокоить → %1$s</string>
+    <string name="summary_action_url">Открыть %1$s</string>
+    <string name="summary_action_clipboard">Копировать: «%1$s»</string>
+    <string name="summary_action_routine_pick">Выбрать сценарий…</string>
+    <string name="summary_action_run_routine">Запустить «%1$s»</string>
+
+    <!-- Сообщения выполнения и датчиков -->
+    <string name="exec_delay_min">Пауза %1$d мин</string>
+    <string name="exec_hotspot_panel">Открыта панель точки доступа (%1$s)</string>
+    <string name="exec_wifi_set">Wi-Fi: %1$s</string>
+    <string name="exec_wifi_panel">Открыта панель Wi-Fi (%1$s)</string>
+    <string name="exec_bt_set">Bluetooth: %1$s</string>
+    <string name="exec_bt_panel">Открыта панель Bluetooth (%1$s)</string>
+    <string name="exec_write_settings_missing">Требуется право на изменение системных настроек</string>
+    <string name="exec_brightness_auto">Включена автояркость</string>
+    <string name="exec_brightness_set">Яркость установлена на %1$d%%</string>
+    <string name="exec_timeout_sec">Тайм-аут экрана: %1$d с</string>
+    <string name="exec_timeout_min">Тайм-аут экрана: %1$d мин</string>
+    <string name="exec_dark_mode_panel">Открыты настройки темы (%1$s)</string>
+    <string name="exec_reading_mode_panel">Открыты настройки режима чтения</string>
+    <string name="exec_rotation_set">Поворот: %1$s</string>
+    <string name="exec_media_done">Медиа: %1$s</string>
+    <string name="exec_media_error">Не удалось отправить медиакоманду</string>
+    <string name="exec_dnd_no_perm">Требуется доступ к режиму «Не беспокоить»</string>
+    <string name="exec_dnd_set">Не беспокоить: %1$s</string>
+    <string name="exec_url_bg_skipped">URL пропущен в фоне</string>
+    <string name="exec_url_invalid">Некорректный URL</string>
+    <string name="exec_url_opened">Открыто: %1$s</string>
+    <string name="exec_clipboard_done">Скопировано: «%1$s»</string>
+    <string name="exec_clipboard_error">Не удалось скопировать в буфер</string>
+    <string name="exec_routine_none">Сценарий не выбран</string>
+    <string name="exec_routine_loop">Предотвращено зацикливание сценария</string>
+    <string name="exec_routine_not_found">Сценарий не найден: %1$s</string>
+    <string name="exec_routine_chained">Выполнен %1$s (%2$s)</string>
+
+    <string name="src_screen_on">Экран включён</string>
+    <string name="src_screen_off">Экран выключен</string>
+    <string name="src_screen_unlocked">Устройство разблокировано</string>
+    <string name="src_headset_event">Событие гарнитуры</string>
+    <string name="src_airplane_event">Изменение режима полёта</string>
+    <string name="src_notification_event">Уведомление: %1$s</string>
+
+    <string name="sensor_net_extras_title">Связь и радиомодули</string>
+    <string name="sensor_net_extras_value">Точка доступа: %1$s · Данные: %2$s · VPN: %3$s · NFC: %4$s</string>
+    <string name="sensor_media_display_title">Экран и аудио</string>
+    <string name="sensor_media_display_value">Яркость: %1$d%% · Гарнитура: %2$s · Воспр.: %3$s</string>
+
+    <!-- Расширенный режим ADB -->
+    <string name="action_airplane_title">Режим полёта</string>
+    <string name="action_airplane_desc">Скрыто переключает режим полёта через ADB или открывает настройки.</string>
+    <string name="action_mobile_data_title">Мобильные данные</string>
+    <string name="action_mobile_data_desc">Скрыто включает/выключает мобильный интернет через ADB или открывает панель.</string>
+    <string name="action_gps_title">Геолокация GPS</string>
+    <string name="action_gps_desc">Скрыто включает/выключает GPS через ADB или открывает настройки локации.</string>
+
+    <string name="summary_action_airplane">Режим полёта → %1$s</string>
+    <string name="summary_action_mobile_data">Мобильные данные → %1$s</string>
+    <string name="summary_action_gps">Геолокация GPS → %1$s</string>
+
+    <string name="exec_airplane_adb_set">Режим полёта (ADB): %1$s</string>
+    <string name="exec_airplane_panel">Открыты настройки режима полёта (%1$s)</string>
+    <string name="exec_mobile_data_adb_set">Мобильные данные (ADB): %1$s</string>
+    <string name="exec_mobile_data_panel">Открыта панель интернета (%1$s)</string>
+    <string name="exec_gps_adb_set">Геолокация GPS (ADB): %1$s</string>
+    <string name="exec_gps_panel">Открыты настройки геолокации (%1$s)</string>
+    <string name="exec_hotspot_adb_set">Точка доступа (ADB): %1$s</string>
+    <string name="exec_wifi_adb_set">Wi-Fi (ADB): %1$s</string>
+    <string name="exec_bt_adb_set">Bluetooth (ADB): %1$s</string>
+    <string name="exec_dark_mode_adb_set">Тёмная тема (ADB): %1$s</string>
+    <string name="exec_reading_mode_adb_set">Режим чтения (ADB): %1$s</string>
+
+    <string name="adb_card_title">Расширенный режим (ADB)</string>
+    <string name="adb_card_subtitle">Открывает скрытое переключение настроек в фоне на HyperOS без открытия панелей.</string>
+    <string name="adb_status_active">Режим ADB активен</string>
+    <string name="adb_status_standard">Стандартный режим</string>
+    <string name="adb_perm_write_secure">WRITE_SECURE_SETTINGS</string>
+    <string name="adb_perm_usage_stats">PACKAGE_USAGE_STATS</string>
+    <string name="adb_perm_dump">DUMP (системная диагностика)</string>
+    <string name="adb_perm_battery_whitelist">Исключение из экономии батареи</string>
+    <string name="adb_perm_granted">Выдано</string>
+    <string name="adb_perm_pending">Ожидает</string>
+    <string name="adb_btn_check">Проверить</string>
+    <string name="adb_btn_copy_cmd">Копировать ADB</string>
+    <string name="adb_btn_download_scripts">Скачать скрипты с GitHub</string>
+    <string name="adb_msg_cmd_copied">Команда ADB скопирована в буфер обмена</string>
+    <string name="adb_msg_github_error">Не удалось открыть ссылку GitHub</string>
+    <string name="adb_msg_check_active">Режим ADB активен (выдано %1$d/4 привилегий)</string>
+    <string name="adb_msg_check_standard">Стандартный режим (%1$d/4). Выдайте WRITE_SECURE_SETTINGS через ADB.</string>
+    <string name="adb_guide_title">Инструкция активации в HyperOS (4 шага)</string>
+    <string name="adb_guide_step_1">Включите режим разработчика, нажав 7 раз на «Версия ОС» в Настройках → О телефоне.</string>
+    <string name="adb_guide_step_2">Включите «Отладку по USB» и «Отладку по USB (Настройки безопасности)» — обязательно для HyperOS.</string>
+    <string name="adb_guide_step_3">Подключите телефон к ПК/Mac и запустите автономный скрипт из папки adb-unlocker.</string>
+    <string name="adb_guide_step_4">Безопасность: когда появится статус «Режим ADB активен», вы можете отключить Отладку по USB ради безопасности. Разрешения постоянны и сохраняются после перезагрузки и обновлений.</string>
+    <string name="adb_disclaimer_text">Отказ от ответственности: Расширенный режим ADB и системные автоматизации являются необязательными инструментами и используются исключительно на риск пользователя. Разработчик не несёт ответственности за ошибки настройки, циклы выполнения, расход батареи, потерю данных или непредвиденное поведение устройства.</string>
+    <string name="adb_action_badge_active">Выполняется в фоне (ADB активен)</string>
+    <string name="adb_action_badge_fallback">Открывает быструю панель (включите ADB в Мониторе для фонового режима)</string>
+    <string name="accessibility_service_label">Системная автоматизация HyperTask</string>
+    <string name="accessibility_service_desc">Автоматизирует защищённые переключатели HyperOS, такие как Точка доступа Wi-Fi, при запуске ваших сценариев.</string>
+
+    <!-- Обратные действия и выход -->
+    <string name="src_exit_prefix">Выход · %1$s</string>
+    <string name="src_manual_exit">Симуляция выхода</string>
+    <string name="exec_no_exit_actions">Не настроены обратимые или выходные действия</string>
+    <string name="msg_no_exit_action_test">Включите автооткат или добавьте действие выхода для теста.</string>
+    <string name="msg_exit_test_completed">Выход смоделирован: %1$s</string>
+    <string name="menu_test_entry">Тест входа (ЕСЛИ → ТО)</string>
+    <string name="menu_test_exit">Симуляция выхода (ПРИ ВЫХОДЕ / Откат)</string>
+    <string name="label_revert_on_exit">Отменять при завершении</string>
+    <string name="desc_revert_on_exit">Автоматически возвращает настройки, когда условие перестаёт выполняться</string>
+    <string name="flow_exit_bridge_label">↓ КОГДА УСЛОВИЕ ЗАВЕРШАЕТСЯ</string>
+    <string name="badge_on_exit">ВЫХОД</string>
+    <string name="zone_exit_title">При выходе (когда условие завершится)</string>
+    <string name="zone_exit_summary_both">Автооткат (%1$d) + %2$d свои</string>
+    <string name="zone_exit_summary_auto">Автооткат (%1$d обратимых)</string>
+    <string name="zone_exit_summary_custom">Своих действий выхода: %1$d</string>
+    <string name="zone_exit_summary_none">Действия при выходе не заданы</string>
+    <string name="cd_toggle_exit_zone">Развернуть или свернуть действия при выходе</string>
+    <string name="exit_auto_revert_active_count">Действия из раздела ТО (%1$d) будут автоматически отменены по завершении условия.</string>
+    <string name="exit_auto_revert_no_reversible">Автооткат включён. Добавьте обратимые действия в ТО (Точка доступа, Wi-Fi, Звук, Яркость…)</string>
+    <string name="empty_exit_drop">Отпустите здесь, чтобы добавить действие при выходе</string>
+    <string name="empty_exit_idle">Необязательно: добавьте действия для выполнения при завершении сценария.</string>
+    <string name="btn_add_exit_action">Добавить действие при выходе</string>
+    <string name="exit_picker_title">Добавить действие при выходе</string>
+    <string name="exit_picker_subtitle">Выполняется автоматически, когда условия сценария перестают совпадать.</string>
+
+    <!-- Информация о разработчике -->
+    <string name="credits_created_by">Создано Ramiro Choperena</string>
+    <string name="cd_developer_credits">О разработчике</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- Динамическое форматирование -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s: %2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">«%1$s»: %2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- Множественные формы (Русский: one, few, many, other) -->
+    <plurals name="plural_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дней</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="one">HyperOS 4.0.3.0 · %1$d активный сценарий</item>
+        <item quantity="few">HyperOS 4.0.3.0 · %1$d активных сценария</item>
+        <item quantity="many">HyperOS 4.0.3.0 · %1$d активных сценариев</item>
+        <item quantity="other">HyperOS 4.0.3.0 · %1$d активных сценариев</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="one">%1$d сопряжённое</item>
+        <item quantity="few">%1$d сопряжённых</item>
+        <item quantity="many">%1$d сопряжённых</item>
+        <item quantity="other">%1$d сопряжённых</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="one">Включён · %1$d сопряжённое устройство</item>
+        <item quantity="few">Включён · %1$d сопряжённых устройства</item>
+        <item quantity="many">Включён · %1$d сопряжённых устройств</item>
+        <item quantity="other">Включён · %1$d сопряжённых устройств</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="one">Выполнен %1$d раз · Посл. %2$s</item>
+        <item quantity="few">Выполнен %1$d раза · Посл. %2$s</item>
+        <item quantity="many">Выполнен %1$d раз · Посл. %2$s</item>
+        <item quantity="other">Выполнен %1$d раз · Посл. %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="one">%1$d условие</item>
+        <item quantity="few">%1$d условия</item>
+        <item quantity="many">%1$d условий</item>
+        <item quantity="other">%1$d условий</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="one">%1$d действие</item>
+        <item quantity="few">%1$d действия</item>
+        <item quantity="many">%1$d действий</item>
+        <item quantity="other">%1$d действий</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="one">Сработал %1$d подходящий сценарий</item>
+        <item quantity="few">Сработали %1$d подходящих сценария</item>
+        <item quantity="many">Сработали %1$d подходящих сценариев</item>
+        <item quantity="other">Сработали %1$d подходящих сценариев</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="one">Успешно импортирован %1$d сценарий</item>
+        <item quantity="few">Успешно импортированы %1$d сценария</item>
+        <item quantity="many">Успешно импортировано %1$d сценариев</item>
+        <item quantity="other">Успешно импортировано %1$d сценариев</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="one">Автооткат (%1$d обратимое действие)</item>
+        <item quantity="few">Автооткат (%1$d обратимых действия)</item>
+        <item quantity="many">Автооткат (%1$d обратимых действий)</item>
+        <item quantity="other">Автооткат (%1$d обратимых действий)</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="one">%1$d своё действие выхода</item>
+        <item quantity="few">%1$d своих действия выхода</item>
+        <item quantity="many">%1$d своих действий выхода</item>
+        <item quantity="other">%1$d своих действий выхода</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="one">%1$d действие из ТО будет автоматически отменено, когда условие перестанет выполняться.</item>
+        <item quantity="few">%1$d действия из ТО будут автоматически отменены, когда условие перестанет выполняться.</item>
+        <item quantity="many">%1$d действий из ТО будут автоматически отменены, когда условие перестанет выполняться.</item>
+        <item quantity="other">%1$d действий из ТО будут автоматически отменены, когда условие перестанет выполняться.</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="one">Журнал выполнения (%1$d запись)</item>
+        <item quantity="few">Журнал выполнения (%1$d записи)</item>
+        <item quantity="many">Журнал выполнения (%1$d записей)</item>
+        <item quantity="other">Журнал выполнения (%1$d записей)</item>
+    </plurals>
+</resources>

@@ -1,10 +1,13 @@
 package com.example.ui
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -30,6 +34,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Upload
@@ -44,15 +49,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.model.ExecutionLog
 import com.example.ui.theme.LocalHyperAccents
@@ -233,7 +243,11 @@ fun MonitorScreen(
               title = stringResource(R.string.sensor_bt_title),
               value =
                 if (telemetry.bluetoothEnabled) {
-                  stringResource(R.string.sensor_bt_on, telemetry.pairedBluetoothDevices.size)
+                  pluralStringResource(
+                    R.plurals.plural_bt_paired_sensor,
+                    telemetry.pairedBluetoothDevices.size,
+                    telemetry.pairedBluetoothDevices.size,
+                  )
                 } else {
                   stringResource(R.string.sensor_bt_off)
                 },
@@ -357,7 +371,7 @@ fun MonitorScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Text(
-            stringResource(R.string.logs_title, uiState.logs.size),
+            pluralStringResource(R.plurals.plural_logs_count, uiState.logs.size, uiState.logs.size),
             style = MaterialTheme.typography.titleMedium,
           )
           if (uiState.logs.isNotEmpty()) {
@@ -388,6 +402,10 @@ fun MonitorScreen(
         items(uiState.logs, key = { it.id }) { log ->
           ExecutionLogRow(log = log)
         }
+      }
+
+      item(key = "developer_credits_footer") {
+        DeveloperCreditsCard(onShowMessage = onShowMessage)
       }
 
       item(key = "monitor_bottom_space") { Spacer(Modifier.height(24.dp)) }
@@ -472,6 +490,113 @@ private fun ExecutionLogRow(log: ExecutionLog) {
           log.summary,
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+  }
+}
+
+private const val GITHUB_REPO_DISPLAY = "github.com/rachosol/HyperTask"
+private const val GITHUB_REPO_URL = "https://github.com/rachosol/HyperTask"
+
+@Composable
+private fun DeveloperCreditsCard(onShowMessage: (String) -> Unit) {
+  val context = LocalContext.current
+  val appName = stringResource(R.string.app_name)
+  val versionName =
+    remember(context) {
+      val fromBuildConfig = BuildConfig.VERSION_NAME
+      if (fromBuildConfig.isNotBlank()) {
+        fromBuildConfig
+      } else {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+          .getOrNull()
+          .orEmpty()
+          .ifBlank { "1.0" }
+      }
+    }
+
+  val openGitHubRepo: () -> Unit = {
+    try {
+      val intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+      context.startActivity(intent)
+    } catch (_: Exception) {
+      onShowMessage(context.getString(R.string.adb_msg_github_error))
+    }
+  }
+
+  Surface(
+    shape = RoundedCornerShape(22.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(22.dp))
+        .clickable(onClick = openGitHubRepo)
+        .testTag("developer_credits_card"),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      // Left: Developer icon in soft circular container
+      Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        modifier = Modifier.size(40.dp),
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(
+            imageVector = Icons.Rounded.Person,
+            contentDescription = stringResource(R.string.cd_developer_credits),
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+          )
+        }
+      }
+
+      // Center: Localized developer title + interactive GitHub repository link
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Text(
+          text = stringResource(R.string.credits_created_by),
+          style = MaterialTheme.typography.labelLarge,
+          fontWeight = FontWeight.SemiBold,
+          color = MaterialTheme.colorScheme.onSurface,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text = GITHUB_REPO_DISPLAY,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.primary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.testTag("developer_credits_github_link"),
+        )
+      }
+
+      // Right: Dynamic App Name · vVERSION_NAME in primary accent color
+      Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+      ) {
+        Text(
+          text = stringResource(R.string.credits_app_version, appName, versionName),
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.SemiBold,
+          color = MaterialTheme.colorScheme.primary,
+          maxLines = 1,
+          softWrap = false,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
       }
     }

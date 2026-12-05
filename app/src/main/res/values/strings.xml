@@ -631,17 +631,113 @@
     <string name="adb_perm_battery_whitelist">Battery Optimization Exemption</string>
     <string name="adb_perm_granted">Granted</string>
     <string name="adb_perm_pending">Pending</string>
-    <string name="adb_btn_check">Check permissions</string>
-    <string name="adb_btn_copy_cmd">Copy ADB command</string>
+    <string name="adb_btn_check">Verify</string>
+    <string name="adb_btn_copy_cmd">Copy ADB</string>
     <string name="adb_btn_download_scripts">Download scripts from GitHub</string>
     <string name="adb_msg_cmd_copied">ADB command copied to clipboard</string>
     <string name="adb_msg_github_error">Could not open GitHub link</string>
     <string name="adb_msg_check_active">ADB Mode Active (%1$d/4 privileges granted)</string>
     <string name="adb_msg_check_standard">Standard Mode (%1$d/4 granted). Grant WRITE_SECURE_SETTINGS via ADB.</string>
-    <string name="adb_guide_title">HyperOS Activation Guide (3 steps)</string>
+    <string name="adb_guide_title">HyperOS Activation Guide (4 steps)</string>
     <string name="adb_guide_step_1">Enable Developer Options by tapping 7 times on OS Version in Settings → About phone.</string>
     <string name="adb_guide_step_2">Turn on USB Debugging AND USB Debugging (Security Settings) — required on HyperOS.</string>
     <string name="adb_guide_step_3">Connect to your PC/Mac and run the autonomous script inside the adb-unlocker folder.</string>
+    <string name="adb_guide_step_4">Security: Once you see \'ADB Mode Active\', you can turn off USB Debugging on your phone. Permissions are permanent and persist even after rebooting or updating the app.</string>
+    <string name="adb_disclaimer_text">Disclaimer: ADB Advanced Mode and system automations are optional tools used solely at the user\'s own risk. The developer is not responsible for misconfigurations, execution loops, battery drain, data loss, or unexpected behavior resulting from the use of these features.</string>
     <string name="adb_action_badge_active">Runs in background (ADB Active)</string>
     <string name="adb_action_badge_fallback">Opens quick panel (Enable ADB in Monitor for silent mode)</string>
+    <string name="accessibility_service_label">HyperTask System Automation</string>
+    <string name="accessibility_service_desc">Automates protected HyperOS toggles such as Portable Hotspot when your routines run.</string>
+    <!-- Reverse & Exit Actions -->
+    <string name="src_exit_prefix">Exit · %1$s</string>
+    <string name="src_manual_exit">Exit simulation</string>
+    <string name="exec_no_exit_actions">No reversible or exit actions configured</string>
+    <string name="msg_no_exit_action_test">Enable auto-revert or add an exit action to test.</string>
+    <string name="msg_exit_test_completed">Exit simulated: %1$s</string>
+    <string name="menu_test_entry">Test entry (IF → THEN)</string>
+    <string name="menu_test_exit">Simulate exit (ON EXIT / Revert)</string>
+    <string name="label_revert_on_exit">Revert on exit</string>
+    <string name="desc_revert_on_exit">Automatically undo actions when the condition stops matching</string>
+    <string name="flow_exit_bridge_label">↓ WHEN CONDITION ENDS</string>
+    <string name="badge_on_exit">ON EXIT</string>
+    <string name="zone_exit_title">On exit (when condition ends)</string>
+    <string name="zone_exit_summary_both">Auto-revert (%1$d) + %2$d custom</string>
+    <string name="zone_exit_summary_auto">Auto-revert (%1$d reversible actions)</string>
+    <string name="zone_exit_summary_custom">%1$d custom exit actions</string>
+    <string name="zone_exit_summary_none">No exit actions configured</string>
+    <string name="cd_toggle_exit_zone">Expand or collapse exit actions</string>
+    <string name="exit_auto_revert_active_count">%1$d actions from THEN will automatically revert when conditions stop matching.</string>
+    <string name="exit_auto_revert_no_reversible">Auto-revert is ON. Add reversible actions in THEN (Hotspot, Wi-Fi, Sound, Brightness…)</string>
+    <string name="empty_exit_drop">Release here to add exit action</string>
+    <string name="empty_exit_idle">Optional: add custom actions to run when this routine ends.</string>
+    <string name="btn_add_exit_action">Add exit action</string>
+    <string name="exit_picker_title">Add exit action</string>
+    <string name="exit_picker_subtitle">Runs automatically when this routine\'s conditions stop matching.</string>
+    <!-- Developer Credits -->
+    <string name="credits_created_by">Created by Ramiro Choperena</string>
+    <string name="cd_developer_credits">Developer credits</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- Dynamic Formatting Helpers -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s: %2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">\"%1$s\": %2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- Plurals -->
+    <plurals name="plural_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="one">HyperOS 4.0.3.0 · %1$d active routine</item>
+        <item quantity="other">HyperOS 4.0.3.0 · %1$d active routines</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="one">%1$d paired</item>
+        <item quantity="other">%1$d paired</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="one">Active · %1$d paired device</item>
+        <item quantity="other">Active · %1$d paired devices</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="one">Ran %1$d time · Last %2$s</item>
+        <item quantity="other">Ran %1$d times · Last %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="one">%1$d condition</item>
+        <item quantity="other">%1$d conditions</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="one">%1$d matching routine triggered now</item>
+        <item quantity="other">%1$d matching routines triggered now</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="one">Successfully imported %1$d routine</item>
+        <item quantity="other">Successfully imported %1$d routines</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="one">Auto-revert (%1$d reversible action)</item>
+        <item quantity="other">Auto-revert (%1$d reversible actions)</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="one">%1$d custom exit action</item>
+        <item quantity="other">%1$d custom exit actions</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="one">%1$d action from THEN will automatically revert when conditions stop matching.</item>
+        <item quantity="other">%1$d actions from THEN will automatically revert when conditions stop matching.</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="one">Execution history (%1$d entry)</item>
+        <item quantity="other">Execution history (%1$d entries)</item>
+    </plurals>
 </resources>

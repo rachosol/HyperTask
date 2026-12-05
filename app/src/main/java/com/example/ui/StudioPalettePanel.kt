@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -111,12 +112,13 @@ internal fun BlockPalettePanel(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
+  val configuration = LocalConfiguration.current
   var searchQuery by remember { mutableStateOf("") }
   var selectedTriggerGroup by remember { mutableStateOf(TriggerGroup.ALL) }
   var selectedActionGroup by remember { mutableStateOf(ActionGroup.ALL) }
 
   val filteredTriggers =
-    remember(searchQuery, selectedTriggerGroup) {
+    remember(searchQuery, selectedTriggerGroup, configuration) {
       val q = searchQuery.trim()
       TriggerType.entries.filter { type ->
         val groupOk = selectedTriggerGroup == TriggerGroup.ALL || type.group == selectedTriggerGroup
@@ -129,7 +131,7 @@ internal fun BlockPalettePanel(
     }
 
   val filteredActions =
-    remember(searchQuery, selectedActionGroup) {
+    remember(searchQuery, selectedActionGroup, configuration) {
       val q = searchQuery.trim()
       ActionType.entries.filter { type ->
         val groupOk = selectedActionGroup == ActionGroup.ALL || type.group == selectedActionGroup
@@ -237,7 +239,7 @@ internal fun BlockPalettePanel(
           shape = SegmentedButtonDefaults.itemShape(idx, PaletteCategory.entries.size),
         ) {
           Text(
-            text = "${stringResource(cat.labelRes)} ($count)",
+            text = stringResource(R.string.label_with_count, stringResource(cat.labelRes), count),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

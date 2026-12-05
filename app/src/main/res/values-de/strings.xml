@@ -597,17 +597,113 @@
     <string name="adb_perm_battery_whitelist">Akku-Optimierung ausgenommen</string>
     <string name="adb_perm_granted">Erteilt</string>
     <string name="adb_perm_pending">Ausstehend</string>
-    <string name="adb_btn_check">Berechtigungen prüfen</string>
-    <string name="adb_btn_copy_cmd">ADB-Befehl kopieren</string>
+    <string name="adb_btn_check">Prüfen</string>
+    <string name="adb_btn_copy_cmd">ADB kopieren</string>
     <string name="adb_btn_download_scripts">Skripte von GitHub laden</string>
     <string name="adb_msg_cmd_copied">ADB-Befehl in die Zwischenablage kopiert</string>
     <string name="adb_msg_github_error">GitHub-Link konnte nicht geöffnet werden</string>
     <string name="adb_msg_check_active">ADB-Modus Aktiv (%1$d/4 Rechte erteilt)</string>
     <string name="adb_msg_check_standard">Standardmodus (%1$d/4 erteilt). Erteile WRITE_SECURE_SETTINGS via ADB.</string>
-    <string name="adb_guide_title">HyperOS-Aktivierungsanleitung (3 Schritte)</string>
+    <string name="adb_guide_title">HyperOS-Aktivierungsanleitung (4 Schritte)</string>
     <string name="adb_guide_step_1">Entwickleroptionen aktivieren (7-mal auf OS-Version tippen).</string>
     <string name="adb_guide_step_2">USB-Debugging UND USB-Debugging (Sicherheitseinstellungen) aktivieren — Pflicht in HyperOS.</string>
     <string name="adb_guide_step_3">Skript im Ordner adb-unlocker unter Windows oder macOS ausführen.</string>
+    <string name="adb_guide_step_4">Sicherheit: Sobald \'ADB-Modus Aktiv\' erscheint, kannst du USB-Debugging aus Sicherheitsgründen wieder deaktivieren. Die Berechtigungen bleiben dauerhaft bestehen, auch nach einem Neustart oder App-Update.</string>
+    <string name="adb_disclaimer_text">Haftungsausschluss: Der erweiterte ADB-Modus und Systemautomatisierungen sind optionale Werkzeuge auf eigene Verantwortung des Nutzers. Der Entwickler haftet nicht für Fehlkonfigurationen, Endlosschleifen, erhöhten Akkuverbrauch, Datenverlust oder unerwartetes Verhalten.</string>
     <string name="adb_action_badge_active">Im Hintergrund (ADB Aktiv)</string>
     <string name="adb_action_badge_fallback">Öffnet Schnellpanel (ADB im Monitor aktivieren für lautlosen Modus)</string>
+    <string name="accessibility_service_label">HyperTask System-Automation</string>
+    <string name="accessibility_service_desc">Automatisiert geschützte HyperOS-Schalter wie den Mobilen Hotspot bei der Ausführung von Routinen.</string>
+    <!-- Rückgängig- und Beenden-Aktionen -->
+    <string name="src_exit_prefix">Ende · %1$s</string>
+    <string name="src_manual_exit">Beenden-Simulation</string>
+    <string name="exec_no_exit_actions">Keine umkehrbaren oder Beenden-Aktionen konfiguriert</string>
+    <string name="msg_no_exit_action_test">Aktiviere die automatische Rücksetzung oder füge eine Beenden-Aktion hinzu.</string>
+    <string name="msg_exit_test_completed">Beenden simuliert: %1$s</string>
+    <string name="menu_test_entry">Start testen (WENN → DANN)</string>
+    <string name="menu_test_exit">Beenden simulieren (BEIM BEENDEN / Zurücksetzen)</string>
+    <string name="label_revert_on_exit">Beim Beenden zurücksetzen</string>
+    <string name="desc_revert_on_exit">Aktionen automatisch rückgängig machen, sobald die Bedingung nicht mehr gilt</string>
+    <string name="flow_exit_bridge_label">↓ WENN BEDINGUNG ENDET</string>
+    <string name="badge_on_exit">ENDE</string>
+    <string name="zone_exit_title">Beim Beenden (wenn Bedingung endet)</string>
+    <string name="zone_exit_summary_both">Auto-Rücksetzung (%1$d) + %2$d eigene</string>
+    <string name="zone_exit_summary_auto">Auto-Rücksetzung (%1$d umkehrbare Aktionen)</string>
+    <string name="zone_exit_summary_custom">%1$d eigene Beenden-Aktionen</string>
+    <string name="zone_exit_summary_none">Keine Beenden-Aktionen konfiguriert</string>
+    <string name="cd_toggle_exit_zone">Beenden-Aktionen ein- oder ausklappen</string>
+    <string name="exit_auto_revert_active_count">%1$d Aktionen aus DANN werden automatisch zurückgesetzt, sobald die Bedingung endet.</string>
+    <string name="exit_auto_revert_no_reversible">Auto-Rücksetzung aktiv. Füge umkehrbare Aktionen in DANN hinzu (Hotspot, WLAN, Ton, Helligkeit…)</string>
+    <string name="empty_exit_drop">Hier loslassen, um Beenden-Aktion hinzuzufügen</string>
+    <string name="empty_exit_idle">Optional: eigene Aktionen hinzufügen, wenn diese Routine endet.</string>
+    <string name="btn_add_exit_action">Beenden-Aktion hinzufügen</string>
+    <string name="exit_picker_title">Beenden-Aktion hinzufügen</string>
+    <string name="exit_picker_subtitle">Wird automatisch ausgeführt, wenn die Bedingungen nicht mehr zutreffen.</string>
+    <!-- Entwickler-Credits -->
+    <string name="credits_created_by">Erstellt von Ramiro Choperena</string>
+    <string name="cd_developer_credits">Entwickler-Credits</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- Dynamische Formatierung -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s: %2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">\"%1$s\": %2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- Pluralformen -->
+    <plurals name="plural_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="one">HyperOS 4.0.3.0 · %1$d aktive Routine</item>
+        <item quantity="other">HyperOS 4.0.3.0 · %1$d aktive Routinen</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="one">%1$d gekoppelt</item>
+        <item quantity="other">%1$d gekoppelt</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="one">Aktiv · %1$d gekoppeltes Gerät</item>
+        <item quantity="other">Aktiv · %1$d gekoppelte Geräte</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="one">%1$d-mal ausgeführt · Zuletzt %2$s</item>
+        <item quantity="other">%1$d-mal ausgeführt · Zuletzt %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="one">%1$d Bedingung</item>
+        <item quantity="other">%1$d Bedingungen</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="one">%1$d Aktion</item>
+        <item quantity="other">%1$d Aktionen</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="one">%1$d passende Routine ausgelöst</item>
+        <item quantity="other">%1$d passende Routinen ausgelöst</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="one">%1$d Routine erfolgreich importiert</item>
+        <item quantity="other">%1$d Routinen erfolgreich importiert</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="one">Auto-Rücksetzung (%1$d umkehrbare Aktion)</item>
+        <item quantity="other">Auto-Rücksetzung (%1$d umkehrbare Aktionen)</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="one">%1$d eigene Beenden-Aktion</item>
+        <item quantity="other">%1$d eigene Beenden-Aktionen</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="one">%1$d Aktion aus DANN wird automatisch zurückgesetzt, sobald die Bedingung endet.</item>
+        <item quantity="other">%1$d Aktionen aus DANN werden automatisch zurückgesetzt, sobald die Bedingung endet.</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="one">Ausführungsverlauf (%1$d Eintrag)</item>
+        <item quantity="other">Ausführungsverlauf (%1$d Einträge)</item>
+    </plurals>
 </resources>

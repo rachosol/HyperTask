@@ -46,6 +46,8 @@ import com.example.model.Routine
 import com.example.model.SystemPanelTarget
 import com.example.model.ToggleMode
 import com.example.model.VibrationPatternType
+import com.rachosol.hypertask.service.HotspotAutomationBridge
+import com.rachosol.hypertask.service.HotspotAutomationOutcome
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -53,6 +55,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class ExecutionReport(
   val success: Boolean,
@@ -94,6 +97,15 @@ class ActionExecutor(
     }
   }
 
+  fun refreshTtsLocale() {
+    if (!ttsReady) return
+    val targetLocale = Locale.getDefault()
+    val res = tts?.setLanguage(targetLocale)
+    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+      tts?.setLanguage(Locale.ENGLISH)
+    }
+  }
+
   fun resolveVariables(template: String): String {
     if (!template.contains("{")) return template
     val telemetry = telemetryMonitor?.readTelemetrySnapshot()
@@ -120,6 +132,98 @@ class ActionExecutor(
       .replace("{date}", dateStr, ignoreCase = true)
   }
 
+  fun captureDeviceSnapshot(): RoutineStateSnapshot {
+    val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    val ringerMode =
+      when (am?.ringerMode) {
+        AudioManager.RINGER_MODE_SILENT -> RingerTargetMode.SILENT
+        AudioManager.RINGER_MODE_VIBRATE -> RingerTargetMode.VIBRATE
+        else -> RingerTargetMode.NORMAL
+      }
+
+    val streamVolumes = mutableMapOf<AudioStreamTarget, Int>()
+    if (am != null) {
+      val streamMap =
+        listOf(
+          AudioStreamTarget.MUSIC to AudioManager.STREAM_MUSIC,
+          AudioStreamTarget.RING to AudioManager.STREAM_RING,
+          AudioStreamTarget.NOTIFICATION to AudioManager.STREAM_NOTIFICATION,
+          AudioStreamTarget.ALARM to AudioManager.STREAM_ALARM,
+        )
+      for ((target, streamId) in streamMap) {
+        runCatching {
+          val maxVol = am.getStreamMaxVolume(streamId)
+          if (maxVol > 0) {
+            val currentVol = am.getStreamVolume(streamId)
+            streamVolumes[target] = ((currentVol.toFloat() / maxVol) * 100f).roundToInt().coerceIn(0, 100)
+          }
+        }
+      }
+    }
+
+    val cr = context.contentResolver
+    val brightnessAuto =
+      runCatching {
+          Settings.System.getInt(
+            cr,
+            Settings.System.SCREEN_BRIGHTNESS_MODE,
+            Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC,
+          ) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
+        }
+        .getOrDefault(true)
+    val brightnessPercent =
+      runCatching {
+          val raw = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128)
+          ((raw / 255f) * 100f).roundToInt().coerceIn(5, 100)
+        }
+        .getOrDefault(50)
+
+    val screenTimeoutSeconds =
+      runCatching {
+          val ms = Settings.System.getInt(cr, Settings.System.SCREEN_OFF_TIMEOUT, 60_000)
+          (ms / 1000).coerceIn(15, 1800)
+        }
+        .getOrDefault(60)
+
+    val rotationMode =
+      runCatching {
+          val accelOn = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 1) == 1
+          if (accelOn) {
+            RotationTargetMode.AUTO
+          } else {
+            val userRot = Settings.System.getInt(cr, Settings.System.USER_ROTATION, Surface.ROTATION_0)
+            if (userRot == Surface.ROTATION_90 || userRot == Surface.ROTATION_270) {
+              RotationTargetMode.LOCK_LANDSCAPE
+            } else {
+              RotationTargetMode.LOCK_PORTRAIT
+            }
+          }
+        }
+        .getOrDefault(RotationTargetMode.AUTO)
+
+    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+    val dndMode =
+      runCatching {
+          when (nm?.currentInterruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY -> DndTargetMode.PRIORITY
+            NotificationManager.INTERRUPTION_FILTER_ALARMS -> DndTargetMode.ALARMS_ONLY
+            NotificationManager.INTERRUPTION_FILTER_NONE -> DndTargetMode.TOTAL_SILENCE
+            else -> DndTargetMode.OFF
+          }
+        }
+        .getOrDefault(DndTargetMode.OFF)
+
+    return RoutineStateSnapshot(
+      ringerMode = ringerMode,
+      streamVolumesPercent = streamVolumes,
+      brightnessAuto = brightnessAuto,
+      brightnessPercent = brightnessPercent,
+      screenTimeoutSeconds = screenTimeoutSeconds,
+      rotationMode = rotationMode,
+      dndMode = dndMode,
+    )
+  }
+
   suspend fun executeRoutine(
     routine: Routine,
     allowUiIntents: Boolean = true,
@@ -127,14 +231,33 @@ class ActionExecutor(
     routineLookup: (suspend (String) -> Routine?)? = null,
     depth: Int = 0,
     visitedIds: Set<String> = emptySet(),
+  ): ExecutionReport =
+    executeActionList(
+      routineId = routine.id,
+      actions = routine.actions,
+      allowUiIntents = allowUiIntents,
+      onStepRunning = onStepRunning,
+      routineLookup = routineLookup,
+      depth = depth,
+      visitedIds = visitedIds,
+    )
+
+  suspend fun executeActionList(
+    routineId: String,
+    actions: List<ActionBlock>,
+    allowUiIntents: Boolean = true,
+    onStepRunning: ((actionId: String?) -> Unit)? = null,
+    routineLookup: (suspend (String) -> Routine?)? = null,
+    depth: Int = 0,
+    visitedIds: Set<String> = emptySet(),
   ): ExecutionReport {
-    if (routine.actions.isEmpty()) {
+    if (actions.isEmpty()) {
       return ExecutionReport(false, context.getString(R.string.exec_no_actions))
     }
     val completedSteps = mutableListOf<String>()
-    val nextVisited = visitedIds + routine.id
+    val nextVisited = visitedIds + routineId
 
-    for (action in routine.actions) {
+    for (action in actions) {
       onStepRunning?.invoke(action.id)
       val stepMsg =
         executeSingleAction(
@@ -425,10 +548,11 @@ class ActionExecutor(
         .getOrElse { context.getString(R.string.exec_panel_unsupported) }
     }
 
-  private suspend fun applyHotspotAction(mode: ToggleMode, allowUiIntents: Boolean): String =
-    withContext(Dispatchers.Main) {
-      if (hasAdbSecurePermission()) {
-        val silentResult =
+  private suspend fun applyHotspotAction(mode: ToggleMode, allowUiIntents: Boolean): String {
+    val adbReady = hasAdbSecurePermission()
+    if (adbReady) {
+      val directResult =
+        withContext(Dispatchers.Main) {
           runCatching {
               val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
               val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
@@ -441,10 +565,10 @@ class ActionExecutor(
                   ToggleMode.TOGGLE -> !isCurrentlyOn
                 }
               var invoked = false
-              // Attempt direct ConnectivityManager / WifiManager AP toggle if permitted by HyperOS
               if (cm != null && !targetOn) {
                 runCatching {
-                  val stopMethod = cm.javaClass.getDeclaredMethod("stopTethering", Int::class.javaPrimitiveType)
+                  val stopMethod =
+                    cm.javaClass.getDeclaredMethod("stopTethering", Int::class.javaPrimitiveType)
                   stopMethod.isAccessible = true
                   stopMethod.invoke(cm, 0) // TETHERING_WIFI = 0
                   invoked = true
@@ -473,33 +597,88 @@ class ActionExecutor(
               }
             }
             .getOrNull()
-        if (silentResult != null) return@withContext silentResult
-      }
+        }
+      if (directResult != null) return directResult
 
-      if (!allowUiIntents) {
-        return@withContext context.getString(
-          R.string.exec_panel_bg_skipped,
-          context.getString(R.string.panel_hotspot),
-        )
-      }
-      val tetherIntent =
-        Intent().apply {
-          component = ComponentName("com.android.settings", "com.android.settings.TetherSettings")
-          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-      val fallbackIntent =
-        Intent(Settings.ACTION_WIRELESS_SETTINGS).apply {
-          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-      val opened =
-        runCatching { context.startActivity(tetherIntent); true }.getOrDefault(false) ||
-          runCatching { context.startActivity(fallbackIntent); true }.getOrDefault(false)
-      if (opened) {
-        context.getString(R.string.exec_hotspot_panel, context.getString(mode.labelRes))
-      } else {
-        context.getString(R.string.exec_panel_unsupported)
+      // Silently ensure our native AccessibilityService is enabled via WRITE_SECURE_SETTINGS
+      val wasConnected = HotspotAutomationBridge.isServiceConnected
+      val enabledByAdb = adbPrivilegeManager.ensureAccessibilityServiceEnabled()
+      if (enabledByAdb && !wasConnected) {
+        delay(220L)
       }
     }
+
+    val canUseAccessibility =
+      adbReady ||
+        adbPrivilegeManager.isAccessibilityServiceEnabled() ||
+        HotspotAutomationBridge.isServiceConnected
+
+    if (!allowUiIntents && !canUseAccessibility) {
+      return context.getString(
+        R.string.exec_panel_bg_skipped,
+        context.getString(R.string.panel_hotspot),
+      )
+    }
+
+    val pendingOutcome =
+      if (canUseAccessibility) HotspotAutomationBridge.beginRequest(mode) else null
+
+    val opened =
+      withContext(Dispatchers.Main) {
+        val hyperOsTetherIntent =
+          Intent().apply {
+            component =
+              ComponentName(
+                "com.android.settings",
+                "com.android.settings.Settings\$TetherSettingsActivity",
+              )
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+          }
+        val legacyTetherIntent =
+          Intent().apply {
+            component = ComponentName("com.android.settings", "com.android.settings.TetherSettings")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+          }
+        val fallbackIntent =
+          Intent(Settings.ACTION_WIRELESS_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          }
+        runCatching { context.startActivity(hyperOsTetherIntent); true }.getOrDefault(false) ||
+          runCatching { context.startActivity(legacyTetherIntent); true }.getOrDefault(false) ||
+          runCatching { context.startActivity(fallbackIntent); true }.getOrDefault(false)
+      }
+
+    if (!opened) {
+      HotspotAutomationBridge.cancelPending()
+      return context.getString(R.string.exec_panel_unsupported)
+    }
+
+    if (pendingOutcome != null) {
+      val outcome = withTimeoutOrNull(4_500L) { pendingOutcome.await() }
+      if (outcome == null) {
+        HotspotAutomationBridge.cancelPending()
+      } else {
+        when (outcome) {
+          HotspotAutomationOutcome.CHANGED_ON,
+          HotspotAutomationOutcome.ALREADY_ON ->
+            return context.getString(
+              R.string.exec_hotspot_adb_set,
+              context.getString(R.string.toggle_on),
+            )
+          HotspotAutomationOutcome.CHANGED_OFF,
+          HotspotAutomationOutcome.ALREADY_OFF ->
+            return context.getString(
+              R.string.exec_hotspot_adb_set,
+              context.getString(R.string.toggle_off),
+            )
+          HotspotAutomationOutcome.TIMEOUT,
+          HotspotAutomationOutcome.FAILED -> Unit
+        }
+      }
+    }
+
+    return context.getString(R.string.exec_hotspot_panel, context.getString(mode.labelRes))
+  }
 
   private suspend fun applyWifiAction(mode: ToggleMode, allowUiIntents: Boolean): String =
     withContext(Dispatchers.Main) {

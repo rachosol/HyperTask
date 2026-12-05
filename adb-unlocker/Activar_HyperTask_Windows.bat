@@ -8,6 +8,11 @@ echo   HyperTask (com.rachosol.hypertask) - Activador de Modo Avanzado (ADB)
 echo   Compatible con HyperOS 4.0+ / Android (Windows 10 / 11)
 echo ============================================================================
 echo.
+echo   AVISO DE RESPONSABILIDAD: Este script modifica permisos del sistema
+echo   mediante ADB bajo tu propio riesgo. El autor de HyperTask no asume
+echo   responsabilidad por danos, fallos de configuracion o mal uso de las
+echo   automatizaciones en el dispositivo.
+echo.
 
 set "SCRIPT_DIR=%~dp0"
 set "ADB_EXE="
@@ -131,8 +136,7 @@ echo.
 echo ============================================================================
 if !ERRORS! equ 0 (
     echo   [EXITO] Modo Avanzado ADB activado correctamente para HyperTask.
-    echo   Abre HyperTask ^> pestana Monitor y toca "Comprobar permisos".
-    echo   Los permisos se mantienen aunque reinicies el telefono.
+    echo   Abre HyperTask ^> pestana Monitor y toca "Verificar".
 ) else (
     echo   [ATENCION] Se detectaron !ERRORS! errores durante la configuracion.
     echo   En HyperOS verifica especialmente:
@@ -141,6 +145,15 @@ if !ERRORS! equ 0 (
     echo     3. Sesion de cuenta Mi iniciada si HyperOS la solicita para habilitar ajustes de seguridad.
 )
 echo ============================================================================
+echo.
+echo   NOTA DE SEGURIDAD: Ya puedes desconectar el cable y desactivar la
+echo   'Depuracion USB' en Opciones de Desarrollador. Los permisos concedidos
+echo   a HyperTask permaneceran activos incluso despues de reiniciar el dispositivo.
+echo.
+echo   AVISO DE RESPONSABILIDAD: Este script modifica permisos del sistema
+echo   mediante ADB bajo tu propio riesgo. El autor de HyperTask no asume
+echo   responsabilidad por danos, fallos de configuracion o mal uso de las
+echo   automatizaciones en el dispositivo.
 echo.
 pause
 exit /b !ERRORS!

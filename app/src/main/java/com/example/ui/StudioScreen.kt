@@ -29,16 +29,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +52,10 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -92,7 +99,7 @@ import kotlin.math.roundToInt
 @Composable
 fun StudioScreen(
   uiState: MainUiState,
-  onUpdateMetadata: (name: String?, accent: RoutineAccent?, logic: LogicOperator?) -> Unit,
+  onUpdateMetadata: (name: String?, accent: RoutineAccent?, logic: LogicOperator?, revertOnExit: Boolean?) -> Unit,
   onAddTrigger: (TriggerType, Int?) -> TriggerBlock,
   onUpdateTrigger: (TriggerBlock) -> Unit,
   onRemoveTrigger: (String) -> Unit,
@@ -101,8 +108,13 @@ fun StudioScreen(
   onUpdateAction: (ActionBlock) -> Unit,
   onRemoveAction: (String) -> Unit,
   onMoveAction: (Int, Int) -> Unit,
+  onAddExitAction: (ActionType, Int?) -> ActionBlock,
+  onUpdateExitAction: (ActionBlock) -> Unit,
+  onRemoveExitAction: (String) -> Unit,
+  onMoveExitAction: (Int, Int) -> Unit,
   onSaveRoutine: () -> Unit,
   onTestRoutine: () -> Unit,
+  onTestExitRoutine: () -> Unit,
   onCaptureLocation: (String) -> Unit,
   onRefreshTelemetry: () -> Unit,
   modifier: Modifier = Modifier,
@@ -112,22 +124,35 @@ fun StudioScreen(
 
   var editingTrigger by remember { mutableStateOf<TriggerBlock?>(null) }
   var editingAction by remember { mutableStateOf<ActionBlock?>(null) }
+  var editingExitAction by remember { mutableStateOf<ActionBlock?>(null) }
+  var showExitActionPicker by remember { mutableStateOf(false) }
+  var isExitZoneExpanded by remember { mutableStateOf(draft.exitActions.isNotEmpty()) }
   var selectedCategory by remember { mutableStateOf(PaletteCategory.CONDITIONS) }
   var isPaletteExpanded by remember { mutableStateOf(false) }
+
+  LaunchedEffect(draft.id) {
+    isExitZoneExpanded = draft.exitActions.isNotEmpty()
+  }
 
   var rootOrigin by remember { mutableStateOf(Offset.Zero) }
   var activeDrag by remember { mutableStateOf<DragPayload?>(null) }
   var dragRootPosition by remember { mutableStateOf(Offset.Zero) }
   var triggerZoneBounds by remember { mutableStateOf<Rect?>(null) }
   var actionZoneBounds by remember { mutableStateOf<Rect?>(null) }
+  var exitZoneBounds by remember { mutableStateOf<Rect?>(null) }
   val triggerItemBounds = remember { mutableStateMapOf<Int, Rect>() }
   val actionItemBounds = remember { mutableStateMapOf<Int, Rect>() }
+  val exitItemBounds = remember { mutableStateMapOf<Int, Rect>() }
 
   val isHoveringTriggerZone =
     activeDrag is DragPayload.PaletteTrigger &&
       (triggerZoneBounds?.contains(dragRootPosition) == true)
+  val isHoveringExitZone =
+    activeDrag is DragPayload.PaletteAction &&
+      (exitZoneBounds?.contains(dragRootPosition) == true)
   val isHoveringActionZone =
     activeDrag is DragPayload.PaletteAction &&
+      !isHoveringExitZone &&
       (actionZoneBounds?.contains(dragRootPosition) == true)
 
   val handlePaletteDragEnd: () -> Unit = {
@@ -148,18 +173,30 @@ fun StudioScreen(
         }
       }
       is DragPayload.PaletteAction -> {
-        val droppedInside =
-          actionZoneBounds?.contains(dragRootPosition) == true ||
-            dragRootPosition.y < (actionZoneBounds?.bottom ?: Float.MAX_VALUE)
-        if (droppedInside) {
+        if (exitZoneBounds?.contains(dragRootPosition) == true) {
           val targetIdx =
-            actionItemBounds.entries
+            exitItemBounds.entries
               .sortedBy { it.key }
               .firstOrNull { dragRootPosition.y < it.value.center.y }
-              ?.key ?: draft.actions.size
-          val created = onAddAction(payload.type, targetIdx)
+              ?.key ?: draft.exitActions.size
+          val created = onAddExitAction(payload.type, targetIdx)
+          isExitZoneExpanded = true
           haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-          editingAction = created
+          editingExitAction = created
+        } else {
+          val droppedInside =
+            actionZoneBounds?.contains(dragRootPosition) == true ||
+              dragRootPosition.y < (actionZoneBounds?.bottom ?: Float.MAX_VALUE)
+          if (droppedInside) {
+            val targetIdx =
+              actionItemBounds.entries
+                .sortedBy { it.key }
+                .firstOrNull { dragRootPosition.y < it.value.center.y }
+                ?.key ?: draft.actions.size
+            val created = onAddAction(payload.type, targetIdx)
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            editingAction = created
+          }
         }
       }
       null -> Unit
@@ -192,10 +229,15 @@ fun StudioScreen(
             activeDrag = activeDrag,
             isHoveringTriggerZone = isHoveringTriggerZone,
             isHoveringActionZone = isHoveringActionZone,
+            isHoveringExitZone = isHoveringExitZone,
+            isExitZoneExpanded = isExitZoneExpanded,
+            onToggleExitZoneExpanded = { isExitZoneExpanded = !isExitZoneExpanded },
             onTriggerZonePositioned = { triggerZoneBounds = it },
             onActionZonePositioned = { actionZoneBounds = it },
+            onExitZonePositioned = { exitZoneBounds = it },
             onTriggerItemPositioned = { idx, rect -> triggerItemBounds[idx] = rect },
             onActionItemPositioned = { idx, rect -> actionItemBounds[idx] = rect },
+            onExitItemPositioned = { idx, rect -> exitItemBounds[idx] = rect },
             onUpdateMetadata = onUpdateMetadata,
             onEditTrigger = { editingTrigger = it },
             onRemoveTrigger = onRemoveTrigger,
@@ -203,8 +245,13 @@ fun StudioScreen(
             onEditAction = { editingAction = it },
             onRemoveAction = onRemoveAction,
             onMoveAction = onMoveAction,
+            onOpenAddExitAction = { showExitActionPicker = true },
+            onEditExitAction = { editingExitAction = it },
+            onRemoveExitAction = onRemoveExitAction,
+            onMoveExitAction = onMoveExitAction,
             onSaveRoutine = onSaveRoutine,
             onTestRoutine = onTestRoutine,
+            onTestExitRoutine = onTestExitRoutine,
           )
           Surface(
             modifier = Modifier.weight(0.42f).fillMaxHeight(),
@@ -246,10 +293,15 @@ fun StudioScreen(
             activeDrag = activeDrag,
             isHoveringTriggerZone = isHoveringTriggerZone,
             isHoveringActionZone = isHoveringActionZone,
+            isHoveringExitZone = isHoveringExitZone,
+            isExitZoneExpanded = isExitZoneExpanded,
+            onToggleExitZoneExpanded = { isExitZoneExpanded = !isExitZoneExpanded },
             onTriggerZonePositioned = { triggerZoneBounds = it },
             onActionZonePositioned = { actionZoneBounds = it },
+            onExitZonePositioned = { exitZoneBounds = it },
             onTriggerItemPositioned = { idx, rect -> triggerItemBounds[idx] = rect },
             onActionItemPositioned = { idx, rect -> actionItemBounds[idx] = rect },
+            onExitItemPositioned = { idx, rect -> exitItemBounds[idx] = rect },
             onUpdateMetadata = onUpdateMetadata,
             onEditTrigger = { editingTrigger = it },
             onRemoveTrigger = onRemoveTrigger,
@@ -257,8 +309,13 @@ fun StudioScreen(
             onEditAction = { editingAction = it },
             onRemoveAction = onRemoveAction,
             onMoveAction = onMoveAction,
+            onOpenAddExitAction = { showExitActionPicker = true },
+            onEditExitAction = { editingExitAction = it },
+            onRemoveExitAction = onRemoveExitAction,
+            onMoveExitAction = onMoveExitAction,
             onSaveRoutine = onSaveRoutine,
             onTestRoutine = onTestRoutine,
+            onTestExitRoutine = onTestExitRoutine,
           )
           Surface(
             modifier = Modifier.fillMaxWidth().height(animatedPaletteHeight),
@@ -366,6 +423,34 @@ fun StudioScreen(
       },
     )
   }
+
+  editingExitAction?.let { act ->
+    ActionConfigBottomSheet(
+      action = act,
+      telemetry = uiState.telemetry,
+      isAdbModeActive = uiState.adbStatus.isAdbModeActive,
+      installedApps = uiState.installedApps,
+      availableRoutines = uiState.routines.filter { it.id != draft.id },
+      onRefreshTelemetry = onRefreshTelemetry,
+      onDismiss = { editingExitAction = null },
+      onSave = { updated ->
+        onUpdateExitAction(updated)
+        editingExitAction = null
+      },
+    )
+  }
+
+  if (showExitActionPicker) {
+    ExitActionPickerSheet(
+      onDismiss = { showExitActionPicker = false },
+      onSelectAction = { type ->
+        val created = onAddExitAction(type, null)
+        isExitZoneExpanded = true
+        showExitActionPicker = false
+        editingExitAction = created
+      },
+    )
+  }
 }
 
 @Composable
@@ -374,24 +459,35 @@ private fun FlowCanvasPane(
   activeDrag: DragPayload?,
   isHoveringTriggerZone: Boolean,
   isHoveringActionZone: Boolean,
+  isHoveringExitZone: Boolean,
+  isExitZoneExpanded: Boolean,
+  onToggleExitZoneExpanded: () -> Unit,
   onTriggerZonePositioned: (Rect) -> Unit,
   onActionZonePositioned: (Rect) -> Unit,
+  onExitZonePositioned: (Rect) -> Unit,
   onTriggerItemPositioned: (Int, Rect) -> Unit,
   onActionItemPositioned: (Int, Rect) -> Unit,
-  onUpdateMetadata: (String?, RoutineAccent?, LogicOperator?) -> Unit,
+  onExitItemPositioned: (Int, Rect) -> Unit,
+  onUpdateMetadata: (String?, RoutineAccent?, LogicOperator?, Boolean?) -> Unit,
   onEditTrigger: (TriggerBlock) -> Unit,
   onRemoveTrigger: (String) -> Unit,
   onMoveTrigger: (Int, Int) -> Unit,
   onEditAction: (ActionBlock) -> Unit,
   onRemoveAction: (String) -> Unit,
   onMoveAction: (Int, Int) -> Unit,
+  onOpenAddExitAction: () -> Unit,
+  onEditExitAction: (ActionBlock) -> Unit,
+  onRemoveExitAction: (String) -> Unit,
+  onMoveExitAction: (Int, Int) -> Unit,
   onSaveRoutine: () -> Unit,
   onTestRoutine: () -> Unit,
+  onTestExitRoutine: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   val draft = uiState.draftRoutine
   val accentColor = draft.accent.resolveColor()
+  var showTestMenu by remember { mutableStateOf(false) }
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
@@ -451,27 +547,69 @@ private fun FlowCanvasPane(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            FilledTonalButton(
-              onClick = onTestRoutine,
-              enabled = !uiState.isTestingDraft,
-              modifier = Modifier.wrapContentWidth().testTag("test_routine_button"),
-              contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-              shape = RoundedCornerShape(14.dp),
-            ) {
-              Icon(
-                Icons.Rounded.PlayArrow,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(Modifier.width(6.dp))
-              Text(
-                text =
-                  stringResource(
-                    if (uiState.isTestingDraft) R.string.btn_testing else R.string.btn_test
-                  ),
-                maxLines = 1,
-                softWrap = false,
-              )
+            Box {
+              FilledTonalButton(
+                onClick = { showTestMenu = true },
+                enabled = !uiState.isTestingDraft,
+                modifier = Modifier.wrapContentWidth().testTag("test_routine_button"),
+                contentPadding = PaddingValues(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                shape = RoundedCornerShape(14.dp),
+              ) {
+                Icon(
+                  Icons.Rounded.PlayArrow,
+                  contentDescription = null,
+                  modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                  text =
+                    stringResource(
+                      if (uiState.isTestingDraft) R.string.btn_testing else R.string.btn_test
+                    ),
+                  maxLines = 1,
+                  softWrap = false,
+                )
+                Icon(
+                  Icons.Rounded.ArrowDropDown,
+                  contentDescription = null,
+                  modifier = Modifier.size(18.dp),
+                )
+              }
+              DropdownMenu(
+                expanded = showTestMenu,
+                onDismissRequest = { showTestMenu = false },
+              ) {
+                DropdownMenuItem(
+                  text = { Text(stringResource(R.string.menu_test_entry)) },
+                  leadingIcon = {
+                    Icon(
+                      Icons.Rounded.PlayArrow,
+                      contentDescription = null,
+                      tint = MaterialTheme.colorScheme.primary,
+                    )
+                  },
+                  onClick = {
+                    showTestMenu = false
+                    onTestRoutine()
+                  },
+                  modifier = Modifier.testTag("test_entry_menu_item"),
+                )
+                DropdownMenuItem(
+                  text = { Text(stringResource(R.string.menu_test_exit)) },
+                  leadingIcon = {
+                    Icon(
+                      Icons.Rounded.Restore,
+                      contentDescription = null,
+                      tint = MaterialTheme.colorScheme.tertiary,
+                    )
+                  },
+                  onClick = {
+                    showTestMenu = false
+                    onTestExitRoutine()
+                  },
+                  modifier = Modifier.testTag("test_exit_menu_item"),
+                )
+              }
             }
             Button(
               onClick = onSaveRoutine,
@@ -493,7 +631,7 @@ private fun FlowCanvasPane(
           // Routine name input
           OutlinedTextField(
             value = draft.name,
-            onValueChange = { onUpdateMetadata(it, null, null) },
+            onValueChange = { onUpdateMetadata(it, null, null, null) },
             label = { Text(stringResource(R.string.label_routine_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("routine_name_input"),
@@ -527,7 +665,7 @@ private fun FlowCanvasPane(
                           else Color.Transparent,
                         shape = CircleShape,
                       )
-                      .clickable { onUpdateMetadata(null, acc, null) },
+                      .clickable { onUpdateMetadata(null, acc, null, null) },
                   contentAlignment = Alignment.Center,
                 ) {
                   if (isSelected) {
@@ -554,7 +692,7 @@ private fun FlowCanvasPane(
               LogicOperator.entries.forEachIndexed { idx, op ->
                 SegmentedButton(
                   selected = draft.logicOperator == op,
-                  onClick = { onUpdateMetadata(null, null, op) },
+                  onClick = { onUpdateMetadata(null, null, op, null) },
                   shape = SegmentedButtonDefaults.itemShape(idx, LogicOperator.entries.size),
                 ) {
                   Text(
@@ -566,6 +704,38 @@ private fun FlowCanvasPane(
                 }
               }
             }
+          }
+
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+
+          // Revert actions automatically when condition stops matching
+          Row(
+            modifier =
+              Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { onUpdateMetadata(null, null, null, !draft.revertOnExit) }
+                .padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+              Text(
+                text = stringResource(R.string.label_revert_on_exit),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.desc_revert_on_exit),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            Switch(
+              checked = draft.revertOnExit,
+              onCheckedChange = { onUpdateMetadata(null, null, null, it) },
+              modifier = Modifier.testTag("revert_on_exit_switch"),
+            )
           }
         }
       }
@@ -742,7 +912,12 @@ private fun FlowCanvasPane(
             ReorderableBlockCard(
               index = index,
               totalCount = draft.actions.size,
-              title = "${index + 1}. ${stringResource(action.type.titleRes)}",
+              title =
+                stringResource(
+                  R.string.numbered_step_title,
+                  index + 1,
+                  stringResource(action.type.titleRes),
+                ),
               subtitle = action.summary(context),
               icon = action.type.icon(),
               accent = action.type.accentColor(),
@@ -756,6 +931,42 @@ private fun FlowCanvasPane(
           }
         }
       }
+    }
+
+    item(key = "flow_exit_bridge") {
+      Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+        ) {
+          Text(
+            stringResource(R.string.flow_exit_bridge_label),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+          )
+        }
+      }
+    }
+
+    item(key = "zone_exit") {
+      ExitActionsZoneCard(
+        entryActions = draft.actions,
+        exitActions = draft.exitActions,
+        revertOnExit = draft.revertOnExit,
+        runningActionId = uiState.runningActionId,
+        isExpanded = isExitZoneExpanded,
+        onToggleExpanded = onToggleExitZoneExpanded,
+        activeDrag = activeDrag,
+        isHoveringExitZone = isHoveringExitZone,
+        onExitZonePositioned = onExitZonePositioned,
+        onExitItemPositioned = onExitItemPositioned,
+        onOpenAddExitAction = onOpenAddExitAction,
+        onEditExitAction = onEditExitAction,
+        onRemoveExitAction = onRemoveExitAction,
+        onMoveExitAction = onMoveExitAction,
+      )
     }
 
     item(key = "bottom_pad") { Spacer(Modifier.height(12.dp)) }
@@ -792,7 +1003,7 @@ private fun ZoneSectionHeader(
 }
 
 @Composable
-private fun EmptyDropSlotHint(text: String, accent: Color) {
+internal fun EmptyDropSlotHint(text: String, accent: Color) {
   Surface(
     modifier = Modifier.fillMaxWidth(),
     shape = RoundedCornerShape(16.dp),
@@ -820,7 +1031,7 @@ private fun EmptyDropSlotHint(text: String, accent: Color) {
 }
 
 @Composable
-private fun ReorderableBlockCard(
+internal fun ReorderableBlockCard(
   index: Int,
   totalCount: Int,
   title: String,

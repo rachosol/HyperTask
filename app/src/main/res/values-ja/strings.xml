@@ -597,17 +597,100 @@
     <string name="adb_perm_battery_whitelist">バッテリー最適化の除外</string>
     <string name="adb_perm_granted">許可済み</string>
     <string name="adb_perm_pending">未許可</string>
-    <string name="adb_btn_check">権限を確認</string>
-    <string name="adb_btn_copy_cmd">ADB コマンドをコピー</string>
+    <string name="adb_btn_check">確認</string>
+    <string name="adb_btn_copy_cmd">ADB コピー</string>
     <string name="adb_btn_download_scripts">GitHub からスクリプトを入手</string>
     <string name="adb_msg_cmd_copied">ADB コマンドをクリップボードにコピーしました</string>
     <string name="adb_msg_github_error">GitHub のリンクを開けませんでした</string>
     <string name="adb_msg_check_active">ADB モード有効（%1$d/4 件の権限が付与済み）</string>
     <string name="adb_msg_check_standard">標準モード（%1$d/4 件付与）。ADB で WRITE_SECURE_SETTINGS を付与してください。</string>
-    <string name="adb_guide_title">HyperOS 有効化ガイド（3 ステップ）</string>
+    <string name="adb_guide_title">HyperOS 有効化ガイド（4 ステップ）</string>
     <string name="adb_guide_step_1">OS バージョンを 7 回タップして開発者向けオプションを有効にします。</string>
     <string name="adb_guide_step_2">USB デバッグ と USB デバッグ（セキュリティ設定）の両方をオンにします（HyperOS 必須）。</string>
     <string name="adb_guide_step_3">PC/Mac に接続し、adb-unlocker フォルダ内のスクリプトを実行します。</string>
+    <string name="adb_guide_step_4">セキュリティ：「ADB モード有効」と表示されたら、安全のため端末の USB デバッグをオフにできます。権限は永続的で、再起動やアプリ更新後も維持されます。</string>
+    <string name="adb_disclaimer_text">免責事項：ADB 拡張モードおよびシステム自動化は任意の機能であり、ユーザー自身の責任で使用してください。設定ミス、実行ループ、バッテリー消費、データ損失、または予期しない動作について開発者は一切の責任を負いません。</string>
     <string name="adb_action_badge_active">バックグラウンド実行（ADB 有効）</string>
     <string name="adb_action_badge_fallback">クイックパネル表示（サイレント実行はモニターで ADB を有効化）</string>
+    <string name="accessibility_service_label">HyperTask システム自動化</string>
+    <string name="accessibility_service_desc">ルーチン実行時にポータブルホットスポットなど HyperOS の保護されたスイッチを自動操作します。</string>
+    <!-- 終了時・自動復元アクション -->
+    <string name="src_exit_prefix">終了 · %1$s</string>
+    <string name="src_manual_exit">終了シミュレーション</string>
+    <string name="exec_no_exit_actions">復元可能または終了時アクションが設定されていません</string>
+    <string name="msg_no_exit_action_test">自動復元を有効にするか、終了時アクションを追加してください。</string>
+    <string name="msg_exit_test_completed">終了をシミュレートしました：%1$s</string>
+    <string name="menu_test_entry">開始をテスト（条件 → 実行）</string>
+    <string name="menu_test_exit">終了をシミュレート（終了時 / 復元）</string>
+    <string name="label_revert_on_exit">終了時に元に戻す</string>
+    <string name="desc_revert_on_exit">条件を満たさなくなったらアクションを自動的に元に戻します</string>
+    <string name="flow_exit_bridge_label">↓ 条件が終了したとき</string>
+    <string name="badge_on_exit">終了時</string>
+    <string name="zone_exit_title">終了時（条件を満たさなくなったとき）</string>
+    <string name="zone_exit_summary_both">自動復元（%1$d）+ カスタム %2$d 件</string>
+    <string name="zone_exit_summary_auto">自動復元（復元可能 %1$d 件）</string>
+    <string name="zone_exit_summary_custom">カスタム終了アクション %1$d 件</string>
+    <string name="zone_exit_summary_none">終了アクション未設定</string>
+    <string name="cd_toggle_exit_zone">終了アクションを展開または折りたたむ</string>
+    <string name="exit_auto_revert_active_count">条件を満たさなくなると、実行リストの %1$d 件のアクションが自動的に元に戻ります。</string>
+    <string name="exit_auto_revert_no_reversible">自動復元がオンです。実行リストに復元可能なアクション（テザリング、Wi-Fi、サウンド、明るさ…）を追加してください</string>
+    <string name="empty_exit_drop">ここにドロップして終了アクションを追加</string>
+    <string name="empty_exit_idle">任意：ルーチン終了時に実行するカスタムアクションを追加できます。</string>
+    <string name="btn_add_exit_action">終了アクションを追加</string>
+    <string name="exit_picker_title">終了アクションを追加</string>
+    <string name="exit_picker_subtitle">このルーチンの条件が満たされなくなったときに自動実行されます。</string>
+    <!-- 開発クレジット -->
+    <string name="credits_created_by">制作：Ramiro Choperena</string>
+    <string name="cd_developer_credits">開発者クレジット</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- 動的フォーマット -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s：%2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">「%1$s」：%2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- 複数形 -->
+    <plurals name="plural_days">
+        <item quantity="other">%1$d日間</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="other">HyperOS 4.0.3.0 · 有効なルーチン %1$d件</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="other">%1$d台ペアリング済み</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="other">オン · ペアリング済み %1$d台</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="other">%1$d回実行 · 最終 %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="other">条件 %1$d件</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="other">アクション %1$d件</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="other">条件に一致した %1$d件のルーチンを実行しました</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="other">%1$d件のルーチンをインポートしました</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="other">自動復元（復元可能 %1$d件）</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="other">カスタム終了アクション %1$d件</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="other">条件を満たさなくなると、実行リストの %1$d件のアクションが自動的に元に戻ります。</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="other">実行履歴（%1$d件）</item>
+    </plurals>
 </resources>

@@ -1,90 +1,106 @@
 <div align="center">
 
-# ⚡ HyperTask
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" width="96" alt="HyperTask Logo" />
 
-**Motor de automatización local `SI → ENTONCES` diseñado nativamente para HyperOS y Android**
+# HyperTask
 
-[![Android / HyperOS 4.0+](https://img.shields.io/badge/Android%20%2F%20HyperOS-4.0%2B-00C853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rachosol/HyperTask/releases)
-[![100% Local / Sin Nube](https://img.shields.io/badge/100%25%20Local-Sin%20Nube-2962FF?style=for-the-badge&logo=shield&logoColor=white)](#privacidad-y-seguridad)
-[![9 Idiomas](https://img.shields.io/badge/Idiomas-9%20Locales-7C4DFF?style=for-the-badge&logo=googletranslate&logoColor=white)](#qué-es-hypertask)
-[![Releases](https://img.shields.io/github/v/release/rachosol/HyperTask?style=for-the-badge&label=Releases&color=FF6D00)](https://github.com/rachosol/HyperTask/releases)
+**100% local `IF → THEN → ON EXIT` visual automation engine crafted for Xiaomi HyperOS & Android**
 
-[Instalación en HyperOS](#instalación-y-configuración-en-hyperos) · [Catálogo de Bloques](#tabla-de-bloques-disponibles) · [Modo Avanzado ADB](./adb-unlocker) · [Releases](https://github.com/rachosol/HyperTask/releases)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%2F%20HyperOS-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/rachosol/HyperTask)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Min SDK](https://img.shields.io/badge/Min%20SDK-24%20(Android%207.0)-0091EA?style=flat-square)](https://developer.android.com/about/versions/nougat)
+[![License](https://img.shields.io/badge/License-MIT-00C853?style=flat-square)](#author--license)
+[![Latest Release](https://img.shields.io/github/v/release/rachosol/HyperTask?style=flat-square&label=Release&color=FF6D00)](https://github.com/rachosol/HyperTask/releases)
+
+<p>
+  <a href="README.md"><strong>English</strong></a> ·
+  <a href="docs/i18n/README.es.md">Español</a> ·
+  <a href="docs/i18n/README.pt.md">Português</a> ·
+  <a href="docs/i18n/README.fr.md">Français</a> ·
+  <a href="docs/i18n/README.de.md">Deutsch</a> ·
+  <a href="docs/i18n/README.it.md">Italiano</a> ·
+  <a href="docs/i18n/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/i18n/README.ja.md">日本語</a> ·
+  <a href="docs/i18n/README.ko.md">한국어</a> ·
+  <a href="docs/i18n/README.ru.md">Русский</a>
+</p>
 
 </div>
 
 ---
 
-## ¿Qué es HyperTask?
+## Screenshots
 
-**HyperTask** (`com.rachosol.hypertask`) lleva la experiencia intuitiva de **Atajos de iOS** y **Modos y Rutinas de Samsung** de forma nativa a dispositivos **Xiaomi HyperOS** y **Android**, ejecutándose **100 % en local y sin conexión**.
+<div align="center">
 
-- **Estudio visual Drag & Drop:** Construye rutinas arrastrando bloques desde una paleta compacta de 2 columnas (expandible, con buscador rápido y filtro por categoría) hacia los carriles **SI (Condiciones)** y **ENTONCES (Acciones)**, con soporte para lógica **Y (Todas)** u **O (Cualquiera)**.
-- **Prueba en vivo paso a paso:** El botón **Probar** ejecuta la secuencia en tiempo real iluminando cada bloque de acción conforme se completa.
-- **Modo Estándar y Modo Avanzado (ADB):** Funciona desde el primer minuto sin configuración adicional (usando paneles rápidos del sistema cuando Android restringe cambios silenciosos), y desbloquea ejecución silenciosa en segundo plano al activar el **Modo Avanzado ADB** opcional.
-- **9 idiomas integrados:** Español, Inglés, Chino Simplificado, Portugués (Brasil), Francés, Alemán, Italiano, Japonés y Coreano.
-
----
-
-## Tabla de Bloques Disponibles
-
-Las acciones marcadas con **`[ADB]`** se ejecutan silenciosamente en segundo plano cuando el **Modo Avanzado ADB** está activo; en **Modo Estándar** hacen *fallback* seguro abriendo el panel rápido del sistema para no fallar nunca.
-
-| Condiciones (`SI`) — 19 bloques | Acciones (`ENTONCES`) — 26 bloques |
-| :--- | :--- |
-| **Horario y Días** (incluye ventanas nocturnas que cruzan medianoche) | **Modo Avión** `[ADB]` (Activar / Desactivar / Alternar) |
-| **Ubicación / Geocerca GPS** (al entrar o salir de un radio) | **Datos Móviles** `[ADB]` (Activar / Desactivar / Alternar) |
-| **Red Wi-Fi** (conectado/desconectado o SSID específico) | **Ubicación GPS** `[ADB]` (Alta precisión / Desactivar / Alternar) |
-| **Punto de Acceso (Hotspot)** (encendido o apagado) | **Punto de Acceso (Hotspot)** `[ADB]` (directo o panel rápido) |
-| **Datos Móviles** (activados, desactivados, red **4G** o **5G**) | **Wi-Fi** `[ADB]` (Activar / Desactivar / Alternar) |
-| **Modo Avión** (activo o desactivado) | **Bluetooth** `[ADB]` (Activar / Desactivar / Alternar) |
-| **VPN Activa** (túnel VPN conectado o desconectado) | **Abrir Panel de Ajustes** (Wi-Fi, BT, Datos, Avión, Hotspot, NFC, Batería, Pantalla) |
-| **Estado de NFC** (activado o desactivado) | **Nivel de Brillo** `[ADB]` (exacto 5–100 % o automático) |
-| **Dispositivo Bluetooth** (conectado/desconectado por equipo) | **Tiempo de Espera de Pantalla** `[ADB]` (15 s a 30 min) |
-| **Auriculares con Cable** (jack 3.5 mm / USB-C) | **Modo Oscuro** `[ADB]` (Activar / Desactivar / Alternar) |
-| **Reproducción Multimedia** (música o vídeo reproduciéndose) | **Modo Lectura / Luz Nocturna** `[ADB]` (Activar / Desactivar / Alternar) |
-| **Nivel de Batería** (por debajo o por encima de un umbral %) | **Bloqueo de Rotación** `[ADB]` (Auto / Vertical / Horizontal) |
-| **Estado de Carga** (cualquier cargador, cable, inalámbrico o desconectado) | **Control Multimedia** (Reproducir/Pausar, Siguiente, Anterior, Detener) |
-| **Estado de Pantalla** (encendida, apagada o desbloqueada) | **Modo No Molestar** (Desactivado, Prioridad, Alarmas, Silencio total) |
-| **Orientación del Teléfono** (vertical u horizontal) | **Modo de Sonido** (Normal, Vibración, Silencio) |
-| **Nivel de Brillo** (por debajo o por encima de un umbral %) | **Volumen Independiente** (Multimedia, Tono, Notificaciones, Alarma) |
-| **Estado del Dispositivo** (Ahorro de batería, No Molestar, Modo Oscuro, Timbre) | **Linterna LED** (Encender / Apagar / Alternar) |
-| **App Abierta / Cerrada** (basado en `UsageStats`, sin Accesibilidad) | **Vibración Háptica** (Corta, Doble, Latido, Alerta larga) |
-| **Notificación Recibida** (por app específica y/o palabra clave) | **Leer Texto en Voz Alta (TTS)** con variables `{time}`, `{battery}`, `{wifi}`, `{date}` |
-| | **Notificación Local** (título y mensaje con variables dinámicas) |
-| | **Abrir Aplicación** (selector de apps instaladas) |
-| | **Abrir URL en Navegador** |
-| | **Copiar al Portapapeles** (con soporte de variables dinámicas) |
-| | **Perfil Rápido HyperOS** (Noche, Gaming, Ahorro, Trabajo) |
-| | **Esperar / Pausa** (segundos o minutos) |
-| | **Ejecutar Otra Rutina** (encadenado con protección contra bucles) |
-
----
-
-## Instalación y Configuración en HyperOS
-
-1. **Descargar el APK:**
-   Ve a la sección [**Releases**](https://github.com/rachosol/HyperTask/releases), descarga el último archivo `HyperTask-vX.X.apk` e instálalo en tu dispositivo.
-2. **Optimizar ejecución en segundo plano en HyperOS:**
-   Mantén pulsado el icono de **HyperTask → Información de la app** y configura:
-   - **Inicio automático en segundo plano:** *Activado*
-   - **Ahorro de batería:** *Sin restricciones*
-   - *(Recomendado)* Bloquea la app con el candado en la vista de apps recientes.
-3. **(Opcional) Activar el Modo Avanzado ADB:**
-   Para habilitar cambios silenciosos en segundo plano (Modo Avión, Datos Móviles, GPS, Modo Oscuro, etc.), descarga y ejecuta el script autónomo de Windows o macOS disponible en la carpeta [**`/adb-unlocker`**](./adb-unlocker). Después abre **HyperTask → Monitor → Comprobar permisos** para confirmar la insignia verde **Modo ADB Activo**.
-
----
-
-## Galería de Capturas de Pantalla
-
-| Estudio Drag & Drop | Rutinas y Plantillas | Monitor y Modo ADB |
+| Routines & Quick Templates | Block Studio (`IF → THEN → ON EXIT`) | Monitor, Sensors & ADB Mode |
 | :---: | :---: | :---: |
-| ![Estudio de Bloques](docs/screenshots/estudio.png) | ![Lista de Rutinas](docs/screenshots/rutinas.png) | ![Monitor y Estado ADB](docs/screenshots/monitor.png) |
+| <img src="docs/screenshots/01_home.png" width="240" alt="HyperTask Home - Routines and Templates" /> | <img src="docs/screenshots/02_studio.png" width="240" alt="HyperTask Studio - Visual Block Builder" /> | <img src="docs/screenshots/03_monitor.png" width="240" alt="HyperTask Monitor - Live Sensors and ADB Mode" /> |
+
+</div>
 
 ---
 
-## Privacidad y Seguridad
+## Key Features
 
-- **100 % Local y Offline:** Todas tus rutinas, sensores, registros de ejecución y preferencias residen exclusivamente en tu dispositivo (Room + DataStore). HyperTask no requiere cuenta, no incluye analíticas ni se conecta a servidores externos.
-- **Permisos bajo demanda:** Los permisos sensibles (Ubicación, Bluetooth, Notificaciones, No Molestar, Uso de Apps, Modificar Ajustes) se solicitan únicamente cuando añades un bloque que los necesita.
-- **Respaldos portables en JSON:** Exporta e importa todas tus rutinas en formato `.json` desde la pestaña **Monitor** para conservarlas al cambiar de teléfono o actualizar tu ROM de HyperOS.
+- **45 Modular Automation Blocks (19 Conditions + 26 Actions):** Combine Time & Days (including overnight windows), GPS Geofences, Wi-Fi SSID, Portable Hotspot, 4G/5G Mobile Data, Airplane Mode, VPN, NFC, Bluetooth devices, Wired Headset, Media Playback, Battery, Charging type, Screen/Orientation/Brightness, Foreground App (`UsageStats`), and Notification keywords with rich system, audio, display, media, TTS voice, and flow-control actions.
+- **Visual Drag-and-Drop Block Studio:** Build routines effortlessly using a compact, expandable 2-column palette with instant search and category filters, **AND / OR** logic switching, and color-coded routine tags.
+- **Automatic Reverse & Exit Actions (`ON EXIT`):** Enable **Revert on exit** to automatically undo reversible toggles (Hotspot, Wi-Fi, Bluetooth, Sound, Volume, Brightness, Dark Mode, DND, Rotation) the moment conditions stop matching, or chain custom exit actions—plus live **Test entry** and **Simulate exit** execution modes.
+- **Native HyperOS Integration & Optional ADB Advanced Mode:** Works out of the box in Standard Mode using safe system quick-panel fallbacks. Unlock silent background system toggles—including an autonomous native Accessibility Service for Portable Hotspot with zero external dependencies—via one-click Windows/macOS scripts in [`adb-unlocker/`](adb-unlocker/).
+- **10 Languages & Android 13+ Per-App Language:** Full localization in English, Spanish, Portuguese, French, German, Italian, Simplified Chinese, Japanese, Korean, and Russian, with grammatical pluralization and live hot-reload on language change.
+- **100% Local, Private & Portable:** Zero accounts, zero cloud servers, zero analytics. Export and import all routines anytime as portable JSON backups directly from the **Monitor** tab.
+
+---
+
+## Permissions & Privacy
+
+**All processing happens 100% locally on your device.** HyperTask contains no tracking SDKs, sends no telemetry, and never connects to external servers. Sensitive permissions are requested strictly on demand when you add a block that requires them.
+
+| Permission | Purpose | Optional? |
+| :--- | :--- | :---: |
+| `FOREGROUND_SERVICE` / `DATA_SYNC` / `RECEIVE_BOOT_COMPLETED` | Keeps the 24/7 local routine monitor alive in the background and restores it after reboot. | Optional (only if 24/7 Engine is enabled) |
+| `POST_NOTIFICATIONS` | Displays the persistent engine status indicator and custom routine alert notifications. | Optional |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Evaluates GPS geofences and reads the connected Wi-Fi SSID (Android OS requirement). | Optional |
+| `BLUETOOTH_CONNECT` | Lists paired Bluetooth devices and detects device connect/disconnect triggers. | Optional |
+| `READ_PHONE_STATE` | Detects active 4G/LTE vs. 5G NR cellular network conditions. | Optional |
+| `ACCESS_NOTIFICATION_POLICY` | Allows changing Do Not Disturb and Silent ringer modes. | Optional |
+| `WRITE_SETTINGS` | Adjusts screen brightness, screen timeout, and auto-rotation lock. | Optional |
+| `BIND_NOTIFICATION_LISTENER_SERVICE` | Triggers routines when notifications arrive from specific apps or match keywords. | Optional |
+| `PACKAGE_USAGE_STATS` | Detects foreground app open/close events without requiring Accessibility for app tracking. | Optional |
+| `WRITE_SECURE_SETTINGS` & `DUMP` *(ADB)* | Unlocks silent background toggles (Airplane Mode, Mobile Data, GPS, Hotspot, Dark Mode, Reading Mode) and auto-enables the native Hotspot Accessibility helper. | Optional (ADB Advanced Mode) |
+| `BIND_ACCESSIBILITY_SERVICE` | Used exclusively to automate protected HyperOS toggles such as Portable Hotspot when routines run. | Optional |
+
+> **USB Debugging Safety & Disclaimer:** If you enable optional **ADB Advanced Mode**, once you see the green **ADB Mode Active** badge in the **Monitor** tab, you may safely turn off **USB Debugging** on your phone—granted privileges persist permanently across reboots and app updates. HyperTask and the `adb-unlocker/` scripts are provided **"as-is"** without warranty; ADB Advanced Mode and system automations are optional tools used solely at the user's own risk.
+
+---
+
+## Installation & Requirements
+
+- **Minimum Android Version:** Android 7.0 Nougat (**API 24+**)
+- **Recommended Environment:** **Xiaomi HyperOS 4.0+** / Android 13+ (for Per-App Language settings)
+- **Download APK:** Grab the latest signed release from [**GitHub Releases**](https://github.com/rachosol/HyperTask/releases).
+
+### Recommended HyperOS Background Setup
+1. Long-press the **HyperTask** icon → **App info**.
+2. Enable **Autostart** (*Background autostart*).
+3. Set **Battery saver** to **No restrictions**.
+4. *(Recommended)* Lock HyperTask in the Recents overview to prevent aggressive RAM cleanup.
+5. *(Optional)* Run the autonomous Windows or macOS script in [`adb-unlocker/`](adb-unlocker/) to unlock silent ADB mode, then tap **Verify** in **Monitor → Advanced Mode (ADB)**.
+
+---
+
+## Architecture & Tech Stack
+
+- **Language & Concurrency:** Kotlin 2.4, Kotlin Coroutines, and `StateFlow` / `Flow` reactive pipelines.
+- **UI & Design System:** 100% Jetpack Compose with Material Design 3, adaptive `NavigationBar` / `NavigationRail` layouts, and localized `plurals` + `localeConfig` hot-reload.
+- **Architecture:** Clean MVVM (`MainViewModel` + `AppContainer` manual constructor DI) with modular automation engine (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`).
+- **Persistence:** Room 2.7 (`RoutineDao`, `ExecutionLogDao`, explicit schema migrations), Jetpack DataStore Preferences, and Moshi codegen for portable JSON backup/restore.
+- **System APIs:** `ForegroundService`, `BroadcastReceiver`, `LocationManager`, `AudioManager`, `CameraManager` (flashlight), `VibratorManager`, `TextToSpeech`, `UsageStatsManager`, `NotificationListenerService`, and native `AccessibilityService`.
+
+---
+
+## Author & License
+
+Created and maintained by **Ramiro Choperena** — [github.com/rachosol](https://github.com/rachosol).
+
+Distributed under the **MIT License**. See the repository license terms for full details.

@@ -66,3 +66,10 @@ adb shell dumpsys deviceidle whitelist -com.rachosol.hypertask
 ```
 
 También puedes revocarlos desinstalando HyperTask (recuerda exportar tus rutinas en JSON desde **Monitor** antes si quieres conservarlas).
+
+---
+
+## Seguridad y Exención de Responsabilidad
+
+- **Desactiva la Depuración USB al terminar:** Una vez que confirmes la insignia verde **Modo ADB Activo** en la pestaña **Monitor**, desconecta el cable USB y desactiva **Depuración USB** en *Opciones de desarrollador* para mantener tu teléfono protegido. Los permisos concedidos a HyperTask son permanentes y se conservan aunque reinicies el dispositivo o actualices la app.
+- **Descargo de responsabilidad (*as-is*):** Estos scripts y el Modo Avanzado ADB se proporcionan **"tal cual" (*as-is*)**, sin garantías explícitas ni implícitas. Modificar permisos del sistema mediante ADB y ejecutar automatizaciones avanzadas se realiza bajo responsabilidad exclusiva del usuario. El autor de HyperTask no asume responsabilidad alguna por daños, configuraciones erróneas, bucles de ejecución, consumo adicional de batería, pérdida de datos o comportamientos inesperados derivados del uso de estas herramientas. Es responsabilidad del usuario revisar las rutinas que crea y los permisos que concede en su dispositivo.

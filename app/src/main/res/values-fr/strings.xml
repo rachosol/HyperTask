@@ -597,17 +597,113 @@
     <string name="adb_perm_battery_whitelist">Exclusion économie d\'énergie</string>
     <string name="adb_perm_granted">Accordé</string>
     <string name="adb_perm_pending">En attente</string>
-    <string name="adb_btn_check">Vérifier les permissions</string>
-    <string name="adb_btn_copy_cmd">Copier la commande ADB</string>
+    <string name="adb_btn_check">Vérifier</string>
+    <string name="adb_btn_copy_cmd">Copier ADB</string>
     <string name="adb_btn_download_scripts">Télécharger les scripts GitHub</string>
     <string name="adb_msg_cmd_copied">Commande ADB copiée dans le presse-papiers</string>
     <string name="adb_msg_github_error">Impossible d\'ouvrir le lien GitHub</string>
     <string name="adb_msg_check_active">Mode ADB Actif (%1$d/4 privilèges accordés)</string>
     <string name="adb_msg_check_standard">Mode Standard (%1$d/4 accordés). Accordez WRITE_SECURE_SETTINGS via ADB.</string>
-    <string name="adb_guide_title">Guide d\'activation HyperOS (3 étapes)</string>
+    <string name="adb_guide_title">Guide d\'activation HyperOS (4 étapes)</string>
     <string name="adb_guide_step_1">Activez les Options développeur en appuyant 7 fois sur la version de l\'OS.</string>
     <string name="adb_guide_step_2">Activez Débogage USB et Débogage USB (Paramètres de sécurité) — requis sur HyperOS.</string>
     <string name="adb_guide_step_3">Lancez le script du dossier adb-unlocker sur Windows ou macOS.</string>
+    <string name="adb_guide_step_4">Sécurité : Dès que \'Mode ADB Actif\' s\'affiche, vous pouvez désactiver le Débogage USB par sécurité. Les autorisations sont permanentes et persistent après un redémarrage ou une mise à jour.</string>
+    <string name="adb_disclaimer_text">Avertissement : Le Mode Avancé ADB et les automatisations système sont des outils optionnels utilisés sous la seule responsabilité de l\'utilisateur. Le développeur n\'est pas responsable des erreurs de configuration, boucles d\'exécution, surconsommations de batterie, pertes de données ou comportements inattendus.</string>
     <string name="adb_action_badge_active">En arrière-plan (ADB Actif)</string>
     <string name="adb_action_badge_fallback">Ouverture du panneau rapide (Activez ADB dans Moniteur pour le mode silencieux)</string>
+    <string name="accessibility_service_label">HyperTask Automatisation</string>
+    <string name="accessibility_service_desc">Automatise les interrupteurs protégés de HyperOS tels que le Point d\'accès mobile lors de vos routines.</string>
+    <!-- Actions inverses et de sortie -->
+    <string name="src_exit_prefix">Sortie · %1$s</string>
+    <string name="src_manual_exit">Simulation de sortie</string>
+    <string name="exec_no_exit_actions">Aucune action réversible ou de sortie configurée</string>
+    <string name="msg_no_exit_action_test">Activez la restauration automatique ou ajoutez une action de sortie pour tester.</string>
+    <string name="msg_exit_test_completed">Sortie simulée : %1$s</string>
+    <string name="menu_test_entry">Tester l\'entrée (SI → ALORS)</string>
+    <string name="menu_test_exit">Simuler la sortie (À LA SORTIE / Rétablir)</string>
+    <string name="label_revert_on_exit">Rétablir à la fin</string>
+    <string name="desc_revert_on_exit">Annule automatiquement les actions lorsque la condition n\'est plus remplie</string>
+    <string name="flow_exit_bridge_label">↓ QUAND LA CONDITION CESSE</string>
+    <string name="badge_on_exit">SORTIE</string>
+    <string name="zone_exit_title">À la sortie (quand la condition cesse)</string>
+    <string name="zone_exit_summary_both">Rétablissement auto (%1$d) + %2$d personnalisées</string>
+    <string name="zone_exit_summary_auto">Rétablissement auto (%1$d actions réversibles)</string>
+    <string name="zone_exit_summary_custom">%1$d actions de sortie personnalisées</string>
+    <string name="zone_exit_summary_none">Aucune action de sortie configurée</string>
+    <string name="cd_toggle_exit_zone">Développer ou réduire les actions de sortie</string>
+    <string name="exit_auto_revert_active_count">%1$d actions de ALORS seront automatiquement rétablies lorsque la condition cessera.</string>
+    <string name="exit_auto_revert_no_reversible">Rétablissement auto activé. Ajoutez des actions réversibles dans ALORS (Point d\'accès, Wi-Fi, Son, Luminosité…)</string>
+    <string name="empty_exit_drop">Relâchez ici pour ajouter une action de sortie</string>
+    <string name="empty_exit_idle">Optionnel : ajoutez des actions personnalisées à exécuter en fin de routine.</string>
+    <string name="btn_add_exit_action">Ajouter une action de sortie</string>
+    <string name="exit_picker_title">Ajouter une action de sortie</string>
+    <string name="exit_picker_subtitle">S\'exécute automatiquement lorsque les conditions ne sont plus remplies.</string>
+    <!-- Crédits de développement -->
+    <string name="credits_created_by">Créé par Ramiro Choperena</string>
+    <string name="cd_developer_credits">Crédits du développeur</string>
+    <string name="credits_app_version">%1$s · v%2$s</string>
+
+    <!-- Formatage dynamique -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="chip_then_prefix">→ %1$s</string>
+    <string name="numbered_step_title">%1$d. %2$s</string>
+    <string name="msg_routine_run_result">%1$s : %2$s</string>
+    <string name="format_two_parts_space">%1$s %2$s</string>
+    <string name="summary_action_notification">« %1$s » : %2$s</string>
+    <string name="format_dot_pair">%1$s · %2$s</string>
+
+    <!-- Pluriels -->
+    <plurals name="plural_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="plural_active_routines">
+        <item quantity="one">HyperOS 4.0.3.0 · %1$d routine active</item>
+        <item quantity="other">HyperOS 4.0.3.0 · %1$d routines actives</item>
+    </plurals>
+    <plurals name="plural_bt_paired_short">
+        <item quantity="one">%1$d associé</item>
+        <item quantity="other">%1$d associés</item>
+    </plurals>
+    <plurals name="plural_bt_paired_sensor">
+        <item quantity="one">Actif · %1$d appareil associé</item>
+        <item quantity="other">Actif · %1$d appareils associés</item>
+    </plurals>
+    <plurals name="plural_routine_runs">
+        <item quantity="one">Exécutée %1$d fois · Dernière %2$s</item>
+        <item quantity="other">Exécutée %1$d fois · Dernière %2$s</item>
+    </plurals>
+    <plurals name="plural_conditions_count">
+        <item quantity="one">%1$d condition</item>
+        <item quantity="other">%1$d conditions</item>
+    </plurals>
+    <plurals name="plural_actions_count">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
+    <plurals name="plural_eval_triggered">
+        <item quantity="one">%1$d routine correspondante déclenchée</item>
+        <item quantity="other">%1$d routines correspondantes déclenchées</item>
+    </plurals>
+    <plurals name="plural_imported_count">
+        <item quantity="one">%1$d routine importée avec succès</item>
+        <item quantity="other">%1$d routines importées avec succès</item>
+    </plurals>
+    <plurals name="plural_reversible_actions">
+        <item quantity="one">Rétablissement auto (%1$d action réversible)</item>
+        <item quantity="other">Rétablissement auto (%1$d actions réversibles)</item>
+    </plurals>
+    <plurals name="plural_custom_exit_actions">
+        <item quantity="one">%1$d action de sortie personnalisée</item>
+        <item quantity="other">%1$d actions de sortie personnalisées</item>
+    </plurals>
+    <plurals name="plural_exit_auto_revert_banner">
+        <item quantity="one">%1$d action de ALORS sera automatiquement rétablie lorsque la condition cessera.</item>
+        <item quantity="other">%1$d actions de ALORS seront automatiquement rétablies lorsque la condition cessera.</item>
+    </plurals>
+    <plurals name="plural_logs_count">
+        <item quantity="one">Historique d\'exécution (%1$d entrée)</item>
+        <item quantity="other">Historique d\'exécution (%1$d entrées)</item>
+    </plurals>
 </resources>

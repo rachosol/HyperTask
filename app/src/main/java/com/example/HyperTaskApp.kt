@@ -5,15 +5,20 @@ import android.content.res.Configuration
 import com.example.data.AppDatabase
 import com.example.data.EnginePreferences
 import com.example.data.RoutineRepository
+import com.example.engine.AccessibilityWatchdog
 import com.example.engine.ActionExecutor
 import com.example.engine.AdbPrivilegeManager
 import com.example.engine.AutomationCoordinator
 import com.example.engine.DeviceTelemetryMonitor
 import com.example.engine.NotificationChannels
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class AppContainer(app: Application) {
   private val database by lazy { AppDatabase.getInstance(app) }
@@ -49,6 +54,8 @@ class AppContainer(app: Application) {
 }
 
 class HyperTaskApp : Application() {
+  private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
   lateinit var container: AppContainer
     private set
 
@@ -56,8 +63,8 @@ class HyperTaskApp : Application() {
     super.onCreate()
     NotificationChannels.ensureCreated(this)
     container = AppContainer(this)
-    if (container.adbPrivilegeManager.hasWriteSecureSettings()) {
-      container.adbPrivilegeManager.ensureAccessibilityServiceEnabled()
+    appScope.launch {
+      AccessibilityWatchdog.ensureAccessibilityServiceAlive(this@HyperTaskApp)
     }
   }
 

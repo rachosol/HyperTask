@@ -10,6 +10,9 @@ import com.example.model.ToggleMode
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 enum class HotspotAutomationOutcome {
   CHANGED_ON,
@@ -29,13 +32,17 @@ data class PendingHotspotRequest(
 object HotspotAutomationBridge {
   private const val REQUEST_TTL_MS = 6_000L
   private val connectedFlag = AtomicBoolean(false)
+  private val _isConnectedFlow = MutableStateFlow(false)
   private val pendingRef = AtomicReference<PendingHotspotRequest?>(null)
 
   val isServiceConnected: Boolean
     get() = connectedFlag.get()
 
+  val isConnectedFlow: StateFlow<Boolean> = _isConnectedFlow.asStateFlow()
+
   internal fun markConnected(connected: Boolean) {
     connectedFlag.set(connected)
+    _isConnectedFlow.value = connected
   }
 
   fun beginRequest(
@@ -86,15 +93,22 @@ class HyperTaskAccessibilityService : AccessibilityService() {
 
   override fun onServiceConnected() {
     super.onServiceConnected()
+    instance = this
     HotspotAutomationBridge.markConnected(true)
   }
 
   override fun onUnbind(intent: Intent?): Boolean {
+    if (instance === this) {
+      instance = null
+    }
     HotspotAutomationBridge.markConnected(false)
     return super.onUnbind(intent)
   }
 
   override fun onDestroy() {
+    if (instance === this) {
+      instance = null
+    }
     HotspotAutomationBridge.markConnected(false)
     super.onDestroy()
   }
@@ -105,13 +119,26 @@ class HyperTaskAccessibilityService : AccessibilityService() {
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
-    val request = HotspotAutomationBridge.activeRequest() ?: return
     val pkg = event.packageName?.toString().orEmpty()
     if (pkg.isNotBlank() && pkg != SETTINGS_PACKAGE) return
+    processHotspotRequest(event.className?.toString().orEmpty())
+  }
 
+  /**
+   * Re-evaluates the current active window on demand (for example if TetherSettingsActivity was
+   * already in the foreground and did not emit a new window-state event immediately).
+   */
+  fun tryProcessActiveWindow() {
+    mainHandler.post { processHotspotRequest(eventClassName = "") }
+  }
+
+  private fun processHotspotRequest(eventClassName: String) {
+    val request = HotspotAutomationBridge.activeRequest() ?: return
     val root = rootInActiveWindow ?: return
-    val eventClass = event.className?.toString().orEmpty()
-    val switchNode = findHotspotSwitch(root, eventClass) ?: return
+    val rootPkg = root.packageName?.toString().orEmpty()
+    if (rootPkg.isNotBlank() && rootPkg != SETTINGS_PACKAGE) return
+
+    val switchNode = findHotspotSwitch(root, eventClassName) ?: return
 
     val isCurrentlyChecked = switchNode.isChecked
     val targetOn =
@@ -229,6 +256,16 @@ class HyperTaskAccessibilityService : AccessibilityService() {
   }
 
   companion object {
+    @Volatile
+    var instance: HyperTaskAccessibilityService? = null
+      private set
+
+    val isRunning: Boolean
+      get() = instance != null && HotspotAutomationBridge.isServiceConnected
+
+    val isRunningFlow: StateFlow<Boolean>
+      get() = HotspotAutomationBridge.isConnectedFlow
+
     private const val SETTINGS_PACKAGE = "com.android.settings"
     private const val BACK_DELAY_MS = 160L
     private const val MAX_NODES_TRAVERSED = 200
@@ -256,6 +293,8 @@ class HyperTaskAccessibilityService : AccessibilityService() {
         "テザリング",
         "휴대용 핫스팟",
         "모바일 핫스팟",
+        "точка доступа",
+        "режим модема",
       )
 
     private val HOTSPOT_SCREEN_HINTS =
@@ -273,6 +312,8 @@ class HyperTaskAccessibilityService : AccessibilityService() {
         "hotspot",
         "テザリング",
         "핫스팟",
+        "точка доступа",
+        "режим модема",
       )
 
     private val TETHER_CLASS_HINTS =

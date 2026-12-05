@@ -75,6 +75,7 @@ fun MonitorScreen(
   uiState: MainUiState,
   onRefreshTelemetry: () -> Unit,
   onCheckAdbPermissions: () -> Unit,
+  onRepairAccessibilityService: () -> Unit,
   onToggleBackgroundEngine: (Boolean) -> Unit,
   onClearLogs: () -> Unit,
   onExportJson: () -> String,
@@ -188,6 +189,15 @@ fun MonitorScreen(
         AdbModeCard(
           adbStatus = uiState.adbStatus,
           onCheckPermissions = onCheckAdbPermissions,
+          onShowMessage = onShowMessage,
+        )
+      }
+
+      item(key = "accessibility_service_card") {
+        AccessibilityServiceCard(
+          status = uiState.accessibilityStatus,
+          isRepairing = uiState.isRepairingAccessibility,
+          onRepairService = onRepairAccessibilityService,
           onShowMessage = onShowMessage,
         )
       }

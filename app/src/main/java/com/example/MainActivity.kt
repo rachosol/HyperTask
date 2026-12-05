@@ -281,6 +281,7 @@ fun HyperTaskRoot(viewModel: MainViewModel = viewModel()) {
               uiState = uiState,
               onRefreshTelemetry = viewModel::refreshTelemetry,
               onCheckAdbPermissions = { viewModel.checkAdbPrivileges(showFeedback = true) },
+              onRepairAccessibilityService = viewModel::repairAccessibilityService,
               onToggleBackgroundEngine = viewModel::toggleBackgroundEngine,
               onClearLogs = viewModel::clearLogs,
               onExportJson = viewModel::exportRoutinesJson,

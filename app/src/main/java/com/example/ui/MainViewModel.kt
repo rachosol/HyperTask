@@ -15,8 +15,11 @@ import com.example.HyperTaskApp
 import com.example.R
 import com.example.data.RoutineJsonCodec
 import com.example.data.RoutineRepository
+import com.example.engine.AccessibilityStatusSnapshot
+import com.example.engine.AccessibilityWatchdog
 import com.example.engine.AdbPrivilegeStatus
 import com.example.engine.NotificationChannels
+import com.rachosol.hypertask.service.HyperTaskAccessibilityService
 import com.example.model.ActionBlock
 import com.example.model.ActionType
 import com.example.model.DeviceTelemetry
@@ -42,6 +45,8 @@ data class MainUiState(
   val logs: List<ExecutionLog> = emptyList(),
   val telemetry: DeviceTelemetry = DeviceTelemetry(),
   val adbStatus: AdbPrivilegeStatus = AdbPrivilegeStatus(),
+  val accessibilityStatus: AccessibilityStatusSnapshot = AccessibilityStatusSnapshot(),
+  val isRepairingAccessibility: Boolean = false,
   val isEngineEnabled: Boolean = false,
   val lastEvaluatedAt: Long = 0L,
   val templates: List<RoutineTemplate> = emptyList(),
@@ -80,6 +85,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   private val localeTagState = MutableStateFlow(container.localeTag.value)
   private val telemetryState = MutableStateFlow(telemetryMonitor.readTelemetrySnapshot())
   private val adbStatusState = MutableStateFlow(adbPrivilegeManager.checkStatus())
+  private val accessibilityStatusState =
+    MutableStateFlow(AccessibilityWatchdog.inspectStatus(appContext))
+  private val isRepairingAccessibilityState = MutableStateFlow(false)
   private val installedAppsState = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
   private val draftRoutineState = MutableStateFlow(createEmptyDraft())
   private val runningActionIdState = MutableStateFlow<String?>(null)
@@ -90,6 +98,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   private data class StudioLocalState(
     val telemetry: DeviceTelemetry,
     val adbStatus: AdbPrivilegeStatus,
+    val accessibilityStatus: AccessibilityStatusSnapshot,
+    val isRepairingAccessibility: Boolean,
     val installedApps: List<InstalledAppInfo>,
     val draft: Routine,
     val runningActionId: String?,
@@ -110,6 +120,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       StudioLocalState(
         telemetry = telemetry,
         adbStatus = adbStatusState.value,
+        accessibilityStatus = accessibilityStatusState.value,
+        isRepairingAccessibility = isRepairingAccessibilityState.value,
         installedApps = apps,
         draft = draft,
         runningActionId = runningId,
@@ -120,6 +132,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       )
     }.combine(adbStatusState) { state, adb ->
       state.copy(adbStatus = adb)
+    }.combine(
+      combine(accessibilityStatusState, isRepairingAccessibilityState) { a11y, repairing ->
+        a11y to repairing
+      }
+    ) { state, (a11y, repairing) ->
+      state.copy(accessibilityStatus = a11y, isRepairingAccessibility = repairing)
     }.combine(isCapturingLocationState) { state, capturing ->
       state.copy(isCapturingLoc = capturing)
     }.combine(bannerMessageState) { state, banner ->
@@ -143,6 +161,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
           logs = logs,
           telemetry = local.telemetry,
           adbStatus = local.adbStatus,
+          accessibilityStatus = local.accessibilityStatus,
+          isRepairingAccessibility = local.isRepairingAccessibility,
           isEngineEnabled = engineEnabled,
           lastEvaluatedAt = lastEval,
           templates = RoutineRepository.builtInTemplates(appContext),
@@ -163,11 +183,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   init {
     refreshTelemetry()
     viewModelScope.launch { installedAppsState.value = telemetryMonitor.loadLaunchableApps() }
+    viewModelScope.launch {
+      HyperTaskAccessibilityService.isRunningFlow.collect {
+        accessibilityStatusState.value = AccessibilityWatchdog.inspectStatus(appContext)
+        adbStatusState.value = adbPrivilegeManager.checkStatus()
+      }
+    }
   }
 
   fun refreshTelemetry() {
     telemetryState.value = telemetryMonitor.readTelemetrySnapshot()
     adbStatusState.value = adbPrivilegeManager.checkStatus()
+    accessibilityStatusState.value = AccessibilityWatchdog.inspectStatus(appContext)
   }
 
   fun onLocaleChanged(localeTag: String) {
@@ -191,16 +218,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   }
 
   fun checkAdbPrivileges(showFeedback: Boolean = true) {
-    val updated = adbPrivilegeManager.checkStatus()
-    adbStatusState.value = updated
-    telemetryState.value = telemetryMonitor.readTelemetrySnapshot()
-    if (showFeedback) {
-      bannerMessageState.value =
-        if (updated.isAdbModeActive) {
-          appContext.getString(R.string.adb_msg_check_active, updated.grantedCount)
-        } else {
-          appContext.getString(R.string.adb_msg_check_standard, updated.grantedCount)
-        }
+    viewModelScope.launch {
+      if (adbPrivilegeManager.hasWriteSecureSettings()) {
+        AccessibilityWatchdog.ensureAccessibilityServiceAlive(appContext)
+      }
+      val updated = adbPrivilegeManager.checkStatus()
+      adbStatusState.value = updated
+      accessibilityStatusState.value = AccessibilityWatchdog.inspectStatus(appContext)
+      telemetryState.value = telemetryMonitor.readTelemetrySnapshot()
+      if (showFeedback) {
+        bannerMessageState.value =
+          if (updated.isAdbModeActive) {
+            appContext.getString(R.string.adb_msg_check_active, updated.grantedCount)
+          } else {
+            appContext.getString(R.string.adb_msg_check_standard, updated.grantedCount)
+          }
+      }
+    }
+  }
+
+  fun repairAccessibilityService() {
+    if (isRepairingAccessibilityState.value) return
+    viewModelScope.launch {
+      isRepairingAccessibilityState.value = true
+      try {
+        val alive = AccessibilityWatchdog.restartAccessibilityService(appContext)
+        accessibilityStatusState.value = AccessibilityWatchdog.inspectStatus(appContext)
+        adbStatusState.value = adbPrivilegeManager.checkStatus()
+        bannerMessageState.value =
+          appContext.getString(
+            if (alive) R.string.a11y_msg_repaired_ok else R.string.a11y_msg_repaired_pending
+          )
+      } finally {
+        isRepairingAccessibilityState.value = false
+      }
     }
   }
 

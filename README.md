@@ -46,7 +46,7 @@
 - **45 Modular Automation Blocks (19 Conditions + 26 Actions):** Combine Time & Days (including overnight windows), GPS Geofences, Wi-Fi SSID, Portable Hotspot, 4G/5G Mobile Data, Airplane Mode, VPN, NFC, Bluetooth devices, Wired Headset, Media Playback, Battery, Charging type, Screen/Orientation/Brightness, Foreground App (`UsageStats`), and Notification keywords with rich system, audio, display, media, TTS voice, and flow-control actions.
 - **Visual Drag-and-Drop Block Studio:** Build routines effortlessly using a compact, expandable 2-column palette with instant search and category filters, **AND / OR** logic switching, and color-coded routine tags.
 - **Automatic Reverse & Exit Actions (`ON EXIT`):** Enable **Revert on exit** to automatically undo reversible toggles (Hotspot, Wi-Fi, Bluetooth, Sound, Volume, Brightness, Dark Mode, DND, Rotation) the moment conditions stop matching, or chain custom exit actions—plus live **Test entry** and **Simulate exit** execution modes.
-- **Native HyperOS Integration & Optional ADB Advanced Mode:** Works out of the box in Standard Mode using safe system quick-panel fallbacks. Unlock silent background system toggles—including an autonomous native Accessibility Service for Portable Hotspot with zero external dependencies—via one-click Windows/macOS scripts in [`adb-unlocker/`](adb-unlocker/).
+- **Native HyperOS Integration, Optional ADB Mode & Self-Healing Accessibility:** Works out of the box in Standard Mode using safe system quick-panel fallbacks. Unlock silent background toggles—including an autonomous native Accessibility Service for Portable Hotspot (entry & `ON EXIT` revert) with zero external dependencies, automatic post-APK-update `AccessibilityWatchdog` recovery, and a live status/repair card in **Monitor**—via one-click Windows/macOS scripts in [`adb-unlocker/`](adb-unlocker/).
 - **10 Languages & Android 13+ Per-App Language:** Full localization in English, Spanish, Portuguese, French, German, Italian, Simplified Chinese, Japanese, Korean, and Russian, with grammatical pluralization and live hot-reload on language change.
 - **100% Local, Private & Portable:** Zero accounts, zero cloud servers, zero analytics. Export and import all routines anytime as portable JSON backups directly from the **Monitor** tab.
 
@@ -93,7 +93,7 @@
 
 - **Language & Concurrency:** Kotlin 2.4, Kotlin Coroutines, and `StateFlow` / `Flow` reactive pipelines.
 - **UI & Design System:** 100% Jetpack Compose with Material Design 3, adaptive `NavigationBar` / `NavigationRail` layouts, and localized `plurals` + `localeConfig` hot-reload.
-- **Architecture:** Clean MVVM (`MainViewModel` + `AppContainer` manual constructor DI) with modular automation engine (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`).
+- **Architecture:** Clean MVVM (`MainViewModel` + `AppContainer` manual constructor DI) with modular automation engine (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
 - **Persistence:** Room 2.7 (`RoutineDao`, `ExecutionLogDao`, explicit schema migrations), Jetpack DataStore Preferences, and Moshi codegen for portable JSON backup/restore.
 - **System APIs:** `ForegroundService`, `BroadcastReceiver`, `LocationManager`, `AudioManager`, `CameraManager` (flashlight), `VibratorManager`, `TextToSpeech`, `UsageStatsManager`, `NotificationListenerService`, and native `AccessibilityService`.
 

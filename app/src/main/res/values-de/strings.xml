@@ -706,4 +706,20 @@
         <item quantity="one">Ausführungsverlauf (%1$d Eintrag)</item>
         <item quantity="other">Ausführungsverlauf (%1$d Einträge)</item>
     </plurals>
+    <!-- Bedienungshilfe-Status & Watchdog -->
+    <string name="a11y_card_title">Bedienungshilfen-Dienst</string>
+    <string name="a11y_card_subtitle">Hotspot- &amp; HyperOS-UI-Steuerung</string>
+    <string name="a11y_status_connected">Verbunden &amp; einsatzbereit</string>
+    <string name="a11y_status_frozen">Eingefroren / Neustart nötig</string>
+    <string name="a11y_status_disabled">Deaktiviert</string>
+    <string name="a11y_desc_connected">Im Speicher aktiv und bereit, Hotspot und geschützte HyperOS-Schalter automatisch zu steuern.</string>
+    <string name="a11y_desc_frozen">In den Systemeinstellungen aktiviert, aber HyperOS hat den Prozess eingefroren (häufig nach einem APK-Update). Zum Neustarten auf Reparieren tippen.</string>
+    <string name="a11y_desc_disabled">Der Dienst ist deaktiviert. Tippe auf Reparieren (mit ADB-Modus) oder öffne die Bedienungshilfen, um HyperTask zu aktivieren.</string>
+    <string name="a11y_btn_repair">Dienst reparieren / neu starten</string>
+    <string name="a11y_btn_repairing">Dienst wird neu gestartet…</string>
+    <string name="a11y_btn_open_settings">Bedienungshilfen öffnen</string>
+    <string name="a11y_msg_repaired_ok">Bedienungshilfen-Dienst neu gestartet und verbunden.</string>
+    <string name="a11y_msg_repaired_pending">Neustart gesendet. Falls der Dienst eingefroren bleibt, deaktiviere und aktiviere HyperTask in den Bedienungshilfen.</string>
+    <string name="a11y_msg_open_settings_no_adb">ADB-Modus nicht aktiv: Bedienungshilfen werden zur manuellen Aktivierung geöffnet.</string>
+    <string name="a11y_msg_settings_error">Android-Bedienungshilfen konnten nicht geöffnet werden.</string>
 </resources>

@@ -46,7 +46,7 @@
 - **45개 모듈형 자동화 블록 (조건 19개 + 동작 26개):** 시간 및 요일(자정을 넘기는 야간 구간 포함), GPS 지오펜스, Wi-Fi SSID, 핫스팟, 4G/5G 모바일 데이터, 비행기 모드, VPN, NFC, Bluetooth 기기, 유선 이어폰, 미디어 재생, 배터리, 충전 방식, 화면/방향/밝기, 포그라운드 앱(`UsageStats`), 알림 키워드를 조합하여 시스템·오디오·화면·미디어·TTS 음성·흐름 제어 동작을 실행합니다.
 - **비주얼 드래그 앤 드롭 스튜디오:** 즉시 검색과 카테고리 필터를 지원하는 확장형 2열 블록 팔레트, **AND / OR** 논리 전환, 색상 태그로 루틴을 직관적으로 설계할 수 있습니다.
 - **자동 되돌리기 및 종료 동작 (`종료 시`):** **종료 시 원래대로**를 켜면 조건이 해제되는 즉시 가역 설정(핫스팟, Wi-Fi, Bluetooth, 소리, 볼륨, 밝기, 다크 모드, 방해 금지, 화면 회전)을 자동으로 복원하거나 사용자 지정 종료 동작을 실행합니다. 실시간 **진입 테스트** 및 **종료 시뮬레이션**도 제공합니다.
-- **네이티브 HyperOS 통합 및 선택형 ADB 고급 모드:** 기본 모드에서는 안전한 시스템 빠른 패널 폴백으로 바로 동작합니다. [`adb-unlocker/`](../../adb-unlocker/)의 Windows/macOS 스크립트를 실행하면 외부 앱 의존성 없는 자체 접근성 핫스팟 자동화를 포함한 무음 백그라운드 제어를 활성화할 수 있습니다.
+- **네이티브 HyperOS 통합, 선택형 ADB 모드 및 자가 복구 접근성:** 기본 모드에서는 안전한 시스템 빠른 패널 폴백으로 바로 동작합니다. [`adb-unlocker/`](../../adb-unlocker/)의 Windows/macOS 스크립트를 실행하면 외부 앱 의존성 없는 자체 접근성 핫스팟 자동화(켜기 및 `종료 시` 되돌리기), APK 업데이트 후 `AccessibilityWatchdog` 자동 복구, **모니터** 탭의 실시간 상태/복구 카드를 포함한 백그라운드 제어를 활성화할 수 있습니다.
 - **10개 언어 및 Android 13+ 앱별 언어 지원:** 한국어, 영어, 스페인어, 포르투갈어, 프랑스어, 독일어, 이탈리아어, 중국어 간체, 일본어, 러시아어를 완벽 지원하며 문법적 복수형과 언어 변경 시 즉각적인 핫 리로드를 제공합니다.
 - **100% 로컬, 프라이버시 보장, JSON 백업:** 계정, 클라우드 서버, 분석 추적기가 전혀 없습니다. **모니터** 탭에서 모든 루틴을 JSON 파일로 언제든 내보내고 가져올 수 있습니다.
 
@@ -93,7 +93,7 @@
 
 - **언어 및 동시성:** Kotlin 2.4, Kotlin Coroutines, `StateFlow` / `Flow` 반응형 파이프라인.
 - **UI 및 디자인 시스템:** 100% Jetpack Compose + Material Design 3, 반응형 `NavigationBar` / `NavigationRail`, `<plurals>` 및 `localeConfig` 핫 리로드.
-- **아키텍처:** 클린 MVVM (`MainViewModel` + `AppContainer` 수동 생성자 DI) 및 모듈형 자동화 엔진 (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`).
+- **아키텍처:** 클린 MVVM (`MainViewModel` + `AppContainer` 수동 생성자 DI) 및 모듈형 자동화 엔진 (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
 - **데이터 저장:** Room 2.7 (`RoutineDao`, `ExecutionLogDao`, 명시적 마이그레이션), Jetpack DataStore Preferences, Moshi 코드 생성 기반 JSON 백업/복원.
 - **시스템 API:** `ForegroundService`, `BroadcastReceiver`, `LocationManager`, `AudioManager`, `CameraManager`(손전등), `VibratorManager`, `TextToSpeech`, `UsageStatsManager`, `NotificationListenerService`, 네이티브 `AccessibilityService`.
 

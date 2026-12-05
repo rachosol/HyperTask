@@ -46,7 +46,7 @@
 - **45 種類のモジュラー自動化ブロック（条件 19 種 + アクション 26 種）：** 時間・曜日（日付をまたぐ夜間設定対応）、GPS ジオフェンス、Wi-Fi SSID、テザリング、4G/5G モバイルデータ、機内モード、VPN、NFC、Bluetooth 機器、有線ヘッドセット、メディア再生、バッテリー残量、充電方式、画面・向き・明るさ、フォアグラウンドアプリ（`UsageStats`）、通知キーワードを組み合わせ、システム・オーディオ・表示・メディア・TTS 読み上げ・フロー制御を自動化できます。
 - **直感的なドラッグ＆ドロップスタジオ：** 展開可能な 2 列コンパクトパレットに即時検索とカテゴリフィルターを備え、**AND / OR** ロジック切替やカラーラベルでルーチンを素早く組み立てられます。
 - **自動復元と終了時アクション（`終了時`）：** **終了時に元に戻す**を有効にすると、条件を満たさなくなった瞬間に設定（テザリング、Wi-Fi、Bluetooth、マナーモード、音量、明るさ、ダークモード、サイレント、画面回転）を自動で元に戻せます。カスタム終了アクションの追加や、**開始テスト**・**終了シミュレーション**にも対応します。
-- **HyperOS ネイティブ連携＆任意の ADB 高度モード：** 標準モードのままでも安全なクイックパネルフォールバックで動作します。[`adb-unlocker/`](../../adb-unlocker/) の Windows/macOS スクリプトを使えば、外部アプリ依存ゼロの独自ユーザー補助サービスによる自動テザリング切替を含むバックグラウンドサイレント制御を解放できます。
+- **HyperOS ネイティブ連携・任意の ADB モード＆自己修復型ユーザー補助：** 標準モードのままでも安全なクイックパネルフォールバックで動作します。[`adb-unlocker/`](../../adb-unlocker/) の Windows/macOS スクリプトを使えば、外部アプリ依存ゼロの独自ユーザー補助サービスによる自動テザリング切替（オン・`終了時` オフ復元）、APK 更新後の `AccessibilityWatchdog` 自動再接続、**モニター**のリアルタイム状態・修復カードを含むバックグラウンド制御を解放できます。
 - **10 言語対応＆Android 13+ アプリ別言語：** 日本語、英語、スペイン語、ポルトガル語、フランス語、ドイツ語、イタリア語、簡体字中国語、韓国語、ロシア語に完全対応。複数形リソースと再起動不要のライブ切替を備えています。
 - **100% ローカル・プライバシー重視・JSON バックアップ：** アカウント不要、クラウド不要、トラッキングなし。すべてのルーチンを**モニター**タブから JSON 形式でバックアップ・復元できます。
 
@@ -93,7 +93,7 @@
 
 - **言語・非同期処理：** Kotlin 2.4、Kotlin Coroutines、`StateFlow` / `Flow` リアクティブ設計。
 - **UI・デザインシステム：** 100% Jetpack Compose + Material Design 3、アダプティブ `NavigationBar` / `NavigationRail`、`<plurals>` と `localeConfig` によるホットリロード。
-- **アーキテクチャ：** クリーン MVVM（`MainViewModel` + `AppContainer` コンストラクタ DI）とモジュラー自動化エンジン（`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`）。
+- **アーキテクチャ：** クリーン MVVM（`MainViewModel` + `AppContainer` コンストラクタ DI）とモジュラー自動化エンジン（`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`、`AccessibilityWatchdog`）。
 - **データ永続化：** Room 2.7（`RoutineDao`、`ExecutionLogDao`、明示的マイグレーション）、Jetpack DataStore Preferences、Moshi コード生成による JSON バックアップ。
 - **システム API：** `ForegroundService`、`BroadcastReceiver`、`LocationManager`、`AudioManager`、`CameraManager`（ライト）、`VibratorManager`、`TextToSpeech`、`UsageStatsManager`、`NotificationListenerService`、ネイティブ `AccessibilityService`。
 

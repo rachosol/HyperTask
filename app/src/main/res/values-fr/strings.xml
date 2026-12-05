@@ -706,4 +706,20 @@
         <item quantity="one">Historique d\'exécution (%1$d entrée)</item>
         <item quantity="other">Historique d\'exécution (%1$d entrées)</item>
     </plurals>
+    <!-- Carte Service d'accessibilité et Watchdog -->
+    <string name="a11y_card_title">Service d\'accessibilité</string>
+    <string name="a11y_card_subtitle">Contrôle Hotspot et interface HyperOS</string>
+    <string name="a11y_status_connected">Connecté et opérationnel</string>
+    <string name="a11y_status_frozen">Figé / Redémarrage requis</string>
+    <string name="a11y_status_disabled">Désactivé</string>
+    <string name="a11y_desc_connected">Actif en mémoire et prêt à basculer automatiquement le Point d\'accès et les réglages protégés d\'HyperOS.</string>
+    <string name="a11y_desc_frozen">Activé dans les paramètres système, mais HyperOS a figé le processus (fréquent après une mise à jour APK). Touchez Réparer pour le relancer.</string>
+    <string name="a11y_desc_disabled">Le service est désactivé. Touchez Réparer (avec le Mode ADB) ou ouvrez les Paramètres d\'accessibilité pour activer HyperTask.</string>
+    <string name="a11y_btn_repair">Réparer / Redémarrer le service</string>
+    <string name="a11y_btn_repairing">Redémarrage du service…</string>
+    <string name="a11y_btn_open_settings">Ouvrir les paramètres d\'accessibilité</string>
+    <string name="a11y_msg_repaired_ok">Service d\'accessibilité redémarré et connecté.</string>
+    <string name="a11y_msg_repaired_pending">Redémarrage envoyé. S\'il reste figé, désactivez puis réactivez HyperTask dans les paramètres d\'accessibilité.</string>
+    <string name="a11y_msg_open_settings_no_adb">Mode ADB inactif : ouverture des paramètres d\'accessibilité pour activation manuelle.</string>
+    <string name="a11y_msg_settings_error">Impossible d\'ouvrir les paramètres d\'accessibilité Android.</string>
 </resources>

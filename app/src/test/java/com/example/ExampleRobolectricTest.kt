@@ -6,6 +6,8 @@ import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.RoutineJsonCodec
 import com.example.data.RoutineRepository
+import com.example.engine.AccessibilityHealthState
+import com.example.engine.AccessibilityWatchdog
 import com.example.engine.ActionExecutor
 import com.example.engine.AdbPrivilegeManager
 import com.example.engine.ConditionEvaluator
@@ -628,5 +630,79 @@ class ExampleRobolectricTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val snapshot = ActionExecutor(context, DeviceTelemetryMonitor(context)).captureDeviceSnapshot()
     assertTrue(snapshot.screenTimeoutSeconds in 15..1800)
+  }
+
+  @Test
+  fun `accessibility watchdog resolves 3 health states and removes only hypertask preserving others`() {
+    assertEquals(
+      AccessibilityHealthState.CONNECTED,
+      AccessibilityWatchdog.resolveHealthState(
+        isRunningInMemory = true,
+        isEnabledInSettings = true,
+      ),
+    )
+    assertEquals(
+      AccessibilityHealthState.FROZEN,
+      AccessibilityWatchdog.resolveHealthState(
+        isRunningInMemory = false,
+        isEnabledInSettings = true,
+      ),
+    )
+    assertEquals(
+      AccessibilityHealthState.DISABLED,
+      AccessibilityWatchdog.resolveHealthState(
+        isRunningInMemory = false,
+        isEnabledInSettings = false,
+      ),
+    )
+
+    val cleaned =
+      AccessibilityWatchdog.removeAccessibilityService(
+        "com.google.android.marvin.talkback/.TalkBackService:${AdbPrivilegeManager.ACCESSIBILITY_SERVICE_SHORT}:${AdbPrivilegeManager.ACCESSIBILITY_SERVICE_FULL}:com.other.app/.Svc"
+      )
+    assertEquals(
+      "com.google.android.marvin.talkback/.TalkBackService:com.other.app/.Svc",
+      cleaned,
+    )
+    assertEquals(
+      "",
+      AccessibilityWatchdog.removeAccessibilityService(
+        AdbPrivilegeManager.ACCESSIBILITY_SERVICE_SHORT
+      ),
+    )
+  }
+
+  @Test
+  fun `hotspot OFF revert action uses the same panel accessibility path as hotspot ON`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val executor = ActionExecutor(context, DeviceTelemetryMonitor(context))
+
+    val onReport =
+      kotlinx.coroutines.runBlocking {
+        executor.executeActionList(
+          routineId = "hotspot-test",
+          actions = listOf(ActionBlock(type = ActionType.TOGGLE_HOTSPOT, toggleMode = ToggleMode.ON)),
+          allowUiIntents = true,
+        )
+      }
+    val offReport =
+      kotlinx.coroutines.runBlocking {
+        executor.executeActionList(
+          routineId = "hotspot-test",
+          actions = listOf(ActionBlock(type = ActionType.TOGGLE_HOTSPOT, toggleMode = ToggleMode.OFF)),
+          allowUiIntents = true,
+        )
+      }
+
+    // Without Accessibility connected in Robolectric, both ON and OFF open the Hotspot panel rather
+    // than returning a fake legacy ADB stopTethering success string
+    assertTrue(onReport.success)
+    assertTrue(offReport.success)
+    assertFalse(offReport.summary.contains("Hotspot (ADB)"))
+    assertTrue(
+      offReport.summary.contains(
+        context.getString(R.string.exec_hotspot_panel, context.getString(ToggleMode.OFF.labelRes))
+      )
+    )
   }
 }

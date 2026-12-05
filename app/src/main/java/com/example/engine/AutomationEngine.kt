@@ -313,16 +313,21 @@ class SystemEventReceiver : BroadcastReceiver() {
     val pendingResult = goAsync()
     CoroutineScope(Dispatchers.IO).launch {
       try {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-          val enabled = app.container.repository.getEnabledRoutines().isNotEmpty()
-          if (enabled) {
-            app.container.coordinator.setBackgroundEngineEnabled(true)
+        when (intent.action) {
+          Intent.ACTION_MY_PACKAGE_REPLACED,
+          Intent.ACTION_BOOT_COMPLETED -> {
+            AccessibilityWatchdog.ensureAccessibilityServiceAlive(app)
+            val enabled = app.container.repository.getEnabledRoutines().isNotEmpty()
+            if (enabled) {
+              app.container.coordinator.setBackgroundEngineEnabled(true)
+            }
           }
-        } else {
-          val eventName = intent.action?.substringAfterLast('.').orEmpty()
-          app.container.coordinator.evaluateAllRoutines(
-            context.getString(R.string.src_event_prefix, eventName)
-          )
+          else -> {
+            val eventName = intent.action?.substringAfterLast('.').orEmpty()
+            app.container.coordinator.evaluateAllRoutines(
+              context.getString(R.string.src_event_prefix, eventName)
+            )
+          }
         }
       } finally {
         pendingResult.finish()

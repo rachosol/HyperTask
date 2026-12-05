@@ -48,6 +48,7 @@ import com.example.model.ToggleMode
 import com.example.model.VibrationPatternType
 import com.rachosol.hypertask.service.HotspotAutomationBridge
 import com.rachosol.hypertask.service.HotspotAutomationOutcome
+import com.rachosol.hypertask.service.HyperTaskAccessibilityService
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -549,69 +550,37 @@ class ActionExecutor(
     }
 
   private suspend fun applyHotspotAction(mode: ToggleMode, allowUiIntents: Boolean): String {
-    val adbReady = hasAdbSecurePermission()
-    if (adbReady) {
-      val directResult =
-        withContext(Dispatchers.Main) {
-          runCatching {
-              val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-              val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-              val isCurrentlyOn =
-                telemetryMonitor?.readTelemetrySnapshot()?.isHotspotEnabled == true
-              val targetOn =
-                when (mode) {
-                  ToggleMode.ON -> true
-                  ToggleMode.OFF -> false
-                  ToggleMode.TOGGLE -> !isCurrentlyOn
-                }
-              var invoked = false
-              if (cm != null && !targetOn) {
-                runCatching {
-                  val stopMethod =
-                    cm.javaClass.getDeclaredMethod("stopTethering", Int::class.javaPrimitiveType)
-                  stopMethod.isAccessible = true
-                  stopMethod.invoke(cm, 0) // TETHERING_WIFI = 0
-                  invoked = true
-                }
-              }
-              if (!invoked && wm != null) {
-                runCatching {
-                  val apMethod =
-                    wm.javaClass.getDeclaredMethod(
-                      "setWifiApEnabled",
-                      Class.forName("android.net.wifi.WifiConfiguration"),
-                      Boolean::class.javaPrimitiveType,
-                    )
-                  apMethod.isAccessible = true
-                  val ok = (apMethod.invoke(wm, null, targetOn) as? Boolean) == true
-                  if (ok) invoked = true
-                }
-              }
-              if (invoked) {
-                context.getString(
-                  R.string.exec_hotspot_adb_set,
-                  context.getString(if (targetOn) R.string.toggle_on else R.string.toggle_off),
-                )
-              } else {
-                null
-              }
-            }
-            .getOrNull()
-        }
-      if (directResult != null) return directResult
-
-      // Silently ensure our native AccessibilityService is enabled via WRITE_SECURE_SETTINGS
-      val wasConnected = HotspotAutomationBridge.isServiceConnected
-      val enabledByAdb = adbPrivilegeManager.ensureAccessibilityServiceEnabled()
-      if (enabledByAdb && !wasConnected) {
-        delay(220L)
+    val enable: Boolean? =
+      when (mode) {
+        ToggleMode.ON -> true
+        ToggleMode.OFF -> false
+        ToggleMode.TOGGLE -> null
       }
-    }
+    return executeHotspotToggle(enable = enable, allowUiIntents = allowUiIntents)
+  }
 
+  /**
+   * Unified Hotspot execution path used identically by entry actions (enable = true),
+   * automatic ON EXIT reversions / Simulate Exit (enable = false), and toggle blocks (enable = null).
+   * Always heals/verifies HyperTaskAccessibilityService first, opens HyperOS Hotspot Settings,
+   * lets the AccessibilityService flip the switch to the requested state, and returns Back.
+   */
+  private suspend fun executeHotspotToggle(enable: Boolean?, allowUiIntents: Boolean): String {
+    val mode =
+      when (enable) {
+        true -> ToggleMode.ON
+        false -> ToggleMode.OFF
+        null -> ToggleMode.TOGGLE
+      }
+
+    // Auto-heal frozen AccessibilityService (e.g. after APK update or reboot) before acting
+    val serviceAlive = AccessibilityWatchdog.ensureAccessibilityServiceAlive(context)
+    val adbReady = hasAdbSecurePermission()
     val canUseAccessibility =
-      adbReady ||
-        adbPrivilegeManager.isAccessibilityServiceEnabled() ||
-        HotspotAutomationBridge.isServiceConnected
+      serviceAlive ||
+        HyperTaskAccessibilityService.isRunning ||
+        adbReady ||
+        adbPrivilegeManager.isAccessibilityServiceEnabled()
 
     if (!allowUiIntents && !canUseAccessibility) {
       return context.getString(
@@ -624,7 +593,7 @@ class ActionExecutor(
       if (canUseAccessibility) HotspotAutomationBridge.beginRequest(mode) else null
 
     val opened =
-      withContext(Dispatchers.Main) {
+      withContext(Dispatchers.Main.immediate) {
         val hyperOsTetherIntent =
           Intent().apply {
             component =
@@ -654,7 +623,14 @@ class ActionExecutor(
     }
 
     if (pendingOutcome != null) {
-      val outcome = withTimeoutOrNull(4_500L) { pendingOutcome.await() }
+      // First short wait for window events; if settings screen was already open, nudge service once
+      val outcome =
+        withTimeoutOrNull(900L) { pendingOutcome.await() }
+          ?: run {
+            HyperTaskAccessibilityService.instance?.tryProcessActiveWindow()
+            withTimeoutOrNull(4_100L) { pendingOutcome.await() }
+          }
+
       if (outcome == null) {
         HotspotAutomationBridge.cancelPending()
       } else {

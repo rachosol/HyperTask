@@ -693,4 +693,20 @@
     <plurals name="plural_logs_count">
         <item quantity="other">実行履歴（%1$d件）</item>
     </plurals>
+    <!-- ユーザー補助サービス状態とウォッチドッグ -->
+    <string name="a11y_card_title">ユーザー補助サービス</string>
+    <string name="a11y_card_subtitle">ホットスポットと HyperOS UI 制御</string>
+    <string name="a11y_status_connected">接続済み・稼働中</string>
+    <string name="a11y_status_frozen">凍結中 / 再起動が必要</string>
+    <string name="a11y_status_disabled">無効</string>
+    <string name="a11y_desc_connected">メモリ上で稼働中であり、ポータブルホットスポットや HyperOS の保護スイッチを自動操作できます。</string>
+    <string name="a11y_desc_frozen">システム設定ではオンですが、HyperOS がプロセスを凍結しています（APK 更新後によく発生）。「修復」をタップして再起動してください。</string>
+    <string name="a11y_desc_disabled">サービスは無効です。「修復」（ADB モード時）をタップするか、ユーザー補助設定を開いて HyperTask を有効にしてください。</string>
+    <string name="a11y_btn_repair">サービスを修復 / 再起動</string>
+    <string name="a11y_btn_repairing">サービスを再起動中…</string>
+    <string name="a11y_btn_open_settings">ユーザー補助設定を開く</string>
+    <string name="a11y_msg_repaired_ok">ユーザー補助サービスを再起動し、接続しました。</string>
+    <string name="a11y_msg_repaired_pending">再起動を送信しました。凍結状態が続く場合は、ユーザー補助設定で HyperTask を一度オフにして再度オンにしてください。</string>
+    <string name="a11y_msg_open_settings_no_adb">ADB モードが無効のため、手動有効化用にユーザー補助設定を開きます。</string>
+    <string name="a11y_msg_settings_error">Android のユーザー補助設定を開けませんでした。</string>
 </resources>

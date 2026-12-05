@@ -769,4 +769,20 @@
         <item quantity="many">Журнал выполнения (%1$d записей)</item>
         <item quantity="other">Журнал выполнения (%1$d записей)</item>
     </plurals>
+    <!-- Карточка службы специальных возможностей и Watchdog -->
+    <string name="a11y_card_title">Служба специальных возможностей</string>
+    <string name="a11y_card_subtitle">Управление точкой доступа и UI HyperOS</string>
+    <string name="a11y_status_connected">Подключена и работает</string>
+    <string name="a11y_status_frozen">Заморожена / Нужен перезапуск</string>
+    <string name="a11y_status_disabled">Отключена</string>
+    <string name="a11y_desc_connected">Активна в памяти и готова автоматически переключать точку доступа и защищённые настройки HyperOS.</string>
+    <string name="a11y_desc_frozen">Включена в настройках системы, но HyperOS заморозила процесс (часто после обновления APK). Нажмите «Восстановить» для перезапуска.</string>
+    <string name="a11y_desc_disabled">Служба выключена. Нажмите «Восстановить» (в режиме ADB) или откройте настройки специальных возможностей, чтобы включить HyperTask.</string>
+    <string name="a11y_btn_repair">Восстановить / Перезапустить службу</string>
+    <string name="a11y_btn_repairing">Перезапуск службы…</string>
+    <string name="a11y_btn_open_settings">Открыть настройки спец. возможностей</string>
+    <string name="a11y_msg_repaired_ok">Служба специальных возможностей перезапущена и подключена.</string>
+    <string name="a11y_msg_repaired_pending">Команда перезапуска отправлена. Если служба остаётся замороженной, выключите и снова включите HyperTask в настройках.</string>
+    <string name="a11y_msg_open_settings_no_adb">Режим ADB не активен: открываем настройки специальных возможностей для ручного включения.</string>
+    <string name="a11y_msg_settings_error">Не удалось открыть настройки специальных возможностей Android.</string>
 </resources>

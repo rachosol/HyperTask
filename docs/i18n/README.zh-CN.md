@@ -46,7 +46,7 @@
 - **45 个模块化自动化积木（19 项条件 + 26 项操作）：** 自由组合时间与星期（含跨午夜时段）、GPS 地理围栏、Wi-Fi SSID、便携热点、4G/5G 移动数据、飞行模式、VPN、NFC、蓝牙设备、有线耳机、媒体播放、电量、充电方式、屏幕/方向/亮度、前台应用（`UsageStats`）与通知关键词，并触发系统、音频、显示、媒体、TTS 语音播报与流程控制操作。
 - **可视化拖拽工作室：** 采用紧凑且可展开的双列积木面板，支持即时搜索、分类筛选、**且（AND）/ 或（OR）** 条件逻辑与自定义标签颜色。
 - **自动还原与退出操作（`退出时`）：** 开启**结束时自动还原**后，当触发条件不再满足时自动撤销可还原开关（热点、Wi-Fi、蓝牙、声音、音量、亮度、深色模式、勿扰模式、屏幕旋转），或追加自定义退出操作，并支持实时**测试进入**与**模拟退出**。
-- **原生 HyperOS 深度适配与可选 ADB 高级模式：** 标准模式下开箱即用，受系统限制的开关会自动打开对应快捷面板作为安全回退。通过 [`adb-unlocker/`](../../adb-unlocker/) 中的 Windows/macOS 脚本解锁后台静默切换，包括零外部依赖的内置热点无障碍辅助服务。
+- **原生 HyperOS 深度适配、可选 ADB 模式与无障碍自愈：** 标准模式下开箱即用，受系统限制的开关会自动打开对应快捷面板作为安全回退。通过 [`adb-unlocker/`](../../adb-unlocker/) 中的 Windows/macOS 脚本解锁后台静默切换，包括零外部依赖的内置热点无障碍辅助服务（支持开启与 `退出时` 自动关闭还原）、覆盖更新 APK 后的 `AccessibilityWatchdog` 自动重启恢复，以及**监控**页的实时状态/一键修复卡片。
 - **10 种语言与 Android 13+ 应用独立语言：** 完整本地化支持简体中文、英语、西班牙语、葡萄牙语、法语、德语、意大利语、日语、韩语和俄语，支持语法复数与切换语言实时热更新。
 - **100% 本地离线、隐私安全、可迁移：** 无需账号、无云端服务器、无数据分析。可在**监控**页面随时以 JSON 格式导出和导入全部例程。
 
@@ -93,7 +93,7 @@
 
 - **语言与并发：** Kotlin 2.4、Kotlin Coroutines 与 `StateFlow` / `Flow` 响应式数据流。
 - **界面与设计系统：** 100% Jetpack Compose + Material Design 3、自适应 `NavigationBar` / `NavigationRail` 布局、`<plurals>` 复数资源与 `localeConfig` 实时热重载。
-- **架构设计：** 清晰的 MVVM（`MainViewModel` + `AppContainer` 手动构造注入）搭配模块化引擎（`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`）。
+- **架构设计：** 清晰的 MVVM（`MainViewModel` + `AppContainer` 手动构造注入）搭配模块化引擎（`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`、`AccessibilityWatchdog`）。
 - **本地存储：** Room 2.7（`RoutineDao`、`ExecutionLogDao`、显式数据库迁移）、Jetpack DataStore Preferences 与 Moshi 代码生成（JSON 备份与恢复）。
 - **系统 API：** `ForegroundService`、`BroadcastReceiver`、`LocationManager`、`AudioManager`、`CameraManager`（手电筒）、`VibratorManager`、`TextToSpeech`、`UsageStatsManager`、`NotificationListenerService` 及原生 `AccessibilityService`。
 

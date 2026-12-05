@@ -693,4 +693,20 @@
     <plurals name="plural_logs_count">
         <item quantity="other">执行记录（%1$d 条）</item>
     </plurals>
+    <!-- 无障碍服务状态与看门狗卡片 -->
+    <string name="a11y_card_title">无障碍服务</string>
+    <string name="a11y_card_subtitle">热点与 HyperOS 界面控制</string>
+    <string name="a11y_status_connected">已连接并正常运行</string>
+    <string name="a11y_status_frozen">已冻结 / 需要重启</string>
+    <string name="a11y_status_disabled">已关闭</string>
+    <string name="a11y_desc_connected">已在内存中活跃，可自动切换便携式热点与受保护的 HyperOS 开关。</string>
+    <string name="a11y_desc_frozen">系统设置中显示已开启，但 HyperOS 冻结了后台进程（常见于覆盖更新 APK 后）。点击“修复”可一键重启。</string>
+    <string name="a11y_desc_disabled">服务已关闭。点击“修复”（需 ADB 模式）或打开系统无障碍设置以启用 HyperTask。</string>
+    <string name="a11y_btn_repair">修复 / 重启服务</string>
+    <string name="a11y_btn_repairing">正在重启服务…</string>
+    <string name="a11y_btn_open_settings">打开无障碍设置</string>
+    <string name="a11y_msg_repaired_ok">无障碍服务已重启并重新连接。</string>
+    <string name="a11y_msg_repaired_pending">已发送重启指令。如仍显示冻结，请在系统无障碍设置中关闭并重新开启 HyperTask。</string>
+    <string name="a11y_msg_open_settings_no_adb">ADB 模式未激活：正在打开系统无障碍设置以手动启用。</string>
+    <string name="a11y_msg_settings_error">无法打开 Android 无障碍设置。</string>
 </resources>

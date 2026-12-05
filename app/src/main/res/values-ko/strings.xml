@@ -693,4 +693,20 @@
     <plurals name="plural_logs_count">
         <item quantity="other">실행 기록 (%1$d건)</item>
     </plurals>
+    <!-- 접근성 서비스 상태 및 Watchdog 카드 -->
+    <string name="a11y_card_title">접근성 서비스</string>
+    <string name="a11y_card_subtitle">핫스팟 및 HyperOS UI 제어</string>
+    <string name="a11y_status_connected">연결됨 및 정상 작동</string>
+    <string name="a11y_status_frozen">중지됨 / 재시작 필요</string>
+    <string name="a11y_status_disabled">비활성화됨</string>
+    <string name="a11y_desc_connected">메모리에 정상 연결되어 휴대용 핫스팟과 HyperOS 보호 스위치를 자동으로 제어할 수 있습니다.</string>
+    <string name="a11y_desc_frozen">시스템 설정에는 켜져 있지만 HyperOS가 백그라운드 프로세스를 중지했습니다(APK 업데이트 후 자주 발생). 복구를 눌러 재시작하세요.</string>
+    <string name="a11y_desc_disabled">서비스가 꺼져 있습니다. 복구(ADB 모드)를 누르거나 접근성 설정을 열어 HyperTask를 활성화하세요.</string>
+    <string name="a11y_btn_repair">서비스 복구 / 재시작</string>
+    <string name="a11y_btn_repairing">서비스 재시작 중…</string>
+    <string name="a11y_btn_open_settings">접근성 설정 열기</string>
+    <string name="a11y_msg_repaired_ok">접근성 서비스가 재시작되어 연결되었습니다.</string>
+    <string name="a11y_msg_repaired_pending">재시작 명령을 보냈습니다. 계속 중지 상태라면 접근성 설정에서 HyperTask를 껐다가 다시 켜세요.</string>
+    <string name="a11y_msg_open_settings_no_adb">ADB 모드가 비활성 상태입니다. 수동 활성화를 위해 접근성 설정을 엽니다.</string>
+    <string name="a11y_msg_settings_error">Android 접근성 설정을 열 수 없습니다.</string>
 </resources>

@@ -743,4 +743,20 @@
         <item quantity="one">Execution history (%1$d entry)</item>
         <item quantity="other">Execution history (%1$d entries)</item>
     </plurals>
+    <!-- Accessibility Service Status & Watchdog Card -->
+    <string name="a11y_card_title">Accessibility Service</string>
+    <string name="a11y_card_subtitle">Hotspot &amp; HyperOS UI Control</string>
+    <string name="a11y_status_connected">Connected &amp; Ready</string>
+    <string name="a11y_status_frozen">Frozen / Needs Restart</string>
+    <string name="a11y_status_disabled">Disabled</string>
+    <string name="a11y_desc_connected">Active in memory and ready to toggle Portable Hotspot and protected HyperOS switches automatically.</string>
+    <string name="a11y_desc_frozen">Enabled in system settings, but HyperOS froze the background process (common after an APK update). Tap Repair to restart it cleanly.</string>
+    <string name="a11y_desc_disabled">Service is turned off. Tap Repair (with ADB Mode) or open Accessibility Settings to enable HyperTask.</string>
+    <string name="a11y_btn_repair">Repair / Restart service</string>
+    <string name="a11y_btn_repairing">Restarting service…</string>
+    <string name="a11y_btn_open_settings">Open Accessibility Settings</string>
+    <string name="a11y_msg_repaired_ok">Accessibility Service restarted and connected.</string>
+    <string name="a11y_msg_repaired_pending">Restart sequence sent. If it stays frozen, toggle HyperTask off and on in Accessibility Settings.</string>
+    <string name="a11y_msg_open_settings_no_adb">ADB Mode is not active: opening Accessibility Settings for manual activation.</string>
+    <string name="a11y_msg_settings_error">Could not open Android Accessibility Settings.</string>
 </resources>

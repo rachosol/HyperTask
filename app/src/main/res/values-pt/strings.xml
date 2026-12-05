@@ -706,4 +706,20 @@
         <item quantity="one">Histórico de execução (%1$d registro)</item>
         <item quantity="other">Histórico de execução (%1$d registros)</item>
     </plurals>
+    <!-- Cartão de Serviço de Acessibilidade e Watchdog -->
+    <string name="a11y_card_title">Serviço de Acessibilidade</string>
+    <string name="a11y_card_subtitle">Controle de Hotspot e UI</string>
+    <string name="a11y_status_connected">Conectado e operacional</string>
+    <string name="a11y_status_frozen">Congelado / Requer reinício</string>
+    <string name="a11y_status_disabled">Desativado</string>
+    <string name="a11y_desc_connected">Ativo na memória e pronto para alternar o Ponto de Acesso e controles protegidos do HyperOS automaticamente.</string>
+    <string name="a11y_desc_frozen">Ativado nos ajustes do sistema, mas o HyperOS congelou o processo (comum após atualizar o APK). Toque em Reparar para reiniciar.</string>
+    <string name="a11y_desc_disabled">O serviço está desativado. Toque em Reparar (com Modo ADB) ou abra os Ajustes de Acessibilidade para ativar o HyperTask.</string>
+    <string name="a11y_btn_repair">Reparar / Reiniciar serviço</string>
+    <string name="a11y_btn_repairing">Reiniciando serviço…</string>
+    <string name="a11y_btn_open_settings">Abrir Ajustes de Acessibilidade</string>
+    <string name="a11y_msg_repaired_ok">Serviço de Acessibilidade reiniciado e conectado.</string>
+    <string name="a11y_msg_repaired_pending">Reinício enviado. Se continuar congelado, desative e ative o HyperTask nos Ajustes de Acessibilidade.</string>
+    <string name="a11y_msg_open_settings_no_adb">Modo ADB inativo: abrindo Ajustes de Acessibilidade para ativação manual.</string>
+    <string name="a11y_msg_settings_error">Não foi possível abrir os Ajustes de Acessibilidade do Android.</string>
 </resources>

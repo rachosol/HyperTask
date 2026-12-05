@@ -9,6 +9,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.rachosol.hypertask.service.HyperTaskAccessibilityService
 
 data class AdbPrivilegeStatus(
   val hasWriteSecureSettings: Boolean = false,
@@ -35,15 +36,12 @@ class AdbPrivilegeManager(private val context: Context) {
 
   fun checkStatus(): AdbPrivilegeStatus {
     val writeSecure = hasWriteSecureSettings()
-    if (writeSecure) {
-      ensureAccessibilityServiceEnabled()
-    }
     return AdbPrivilegeStatus(
       hasWriteSecureSettings = writeSecure,
       hasPackageUsageStats = hasPackageUsageStats(),
       hasDumpPermission = hasDumpPermission(),
       isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations(),
-      isAccessibilityActive = isAccessibilityServiceEnabled(),
+      isAccessibilityActive = HyperTaskAccessibilityService.isRunning || isAccessibilityServiceEnabled(),
     )
   }
 

@@ -7,6 +7,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.PowerManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.EnginePreferences
 import com.example.data.RoutineJsonCodec
@@ -18,6 +21,7 @@ import com.example.engine.AdbPrivilegeManager
 import com.example.engine.AutomationMonitorService
 import com.example.engine.ConditionEvaluator
 import com.example.engine.DeviceTelemetryMonitor
+import com.example.engine.HotspotAutomationController
 import com.example.engine.NotificationEventStore
 import com.example.engine.ObservedNotification
 import com.example.engine.RoutineRevertPlanner
@@ -861,5 +865,56 @@ class ExampleRobolectricTest {
       prefs.setActiveMatchedRoutineIds(emptySet())
       assertTrue(prefs.getActiveMatchedRoutineIds().isEmpty())
     }
+  }
+
+  @Test
+  fun `hotspot controller acquires and releases 4s screen wake lock and accessibility service locates settings behind lock screen`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    val controller = HotspotAutomationController(context, AdbPrivilegeManager(context))
+
+    assertEquals(4_000L, HotspotAutomationController.WAKE_LOCK_TIMEOUT_MS)
+    val wakeLock = controller.acquireTemporaryScreenWakeLock(powerManager)
+    assertTrue("Expected WakeLock to be acquired", wakeLock != null && wakeLock.isHeld)
+    controller.releaseWakeLockSafely(wakeLock)
+    assertFalse("Expected WakeLock to be released cleanly", wakeLock!!.isHeld)
+
+    // Verify retry and back-action timings requested for locked-screen HyperOS behavior
+    assertEquals(300L, HyperTaskAccessibilityService.POLL_INTERVAL_MS)
+    assertEquals(3_000L, HyperTaskAccessibilityService.POLL_MAX_DURATION_MS)
+    assertEquals(500L, HyperTaskAccessibilityService.BACK_DELAY_MS)
+
+    // Simulate Keyguard (com.android.systemui, active) on top of Settings (com.android.settings, inactive)
+    val keyguardRoot =
+      AccessibilityNodeInfo.obtain().apply { packageName = "com.android.systemui" }
+    val settingsRoot =
+      AccessibilityNodeInfo.obtain().apply { packageName = "com.android.settings" }
+
+    val keyguardWindow = AccessibilityWindowInfo.obtain()
+    org.robolectric.Shadows.shadowOf(keyguardWindow).apply {
+      setRoot(keyguardRoot)
+      setActive(true)
+    }
+    val settingsBehindLockWindow = AccessibilityWindowInfo.obtain()
+    org.robolectric.Shadows.shadowOf(settingsBehindLockWindow).apply {
+      setRoot(settingsRoot)
+      setActive(false)
+    }
+
+    val candidates =
+      HyperTaskAccessibilityService.selectSettingsWindowRoots(
+        windows = listOf(keyguardWindow, settingsBehindLockWindow),
+        fallbackActiveRoot = keyguardRoot,
+      )
+    assertEquals(1, candidates.size)
+    assertEquals("com.android.settings", candidates.first().packageName?.toString())
+
+    // Verify pendingTargetState mirrors active request lifecycle
+    HotspotAutomationBridge.cancelPending()
+    assertEquals(null, HotspotAutomationBridge.pendingTargetState)
+    HotspotAutomationBridge.beginRequest(ToggleMode.ON)
+    assertEquals(ToggleMode.ON, HotspotAutomationBridge.pendingTargetState)
+    HotspotAutomationBridge.cancelPending()
+    assertEquals(null, HotspotAutomationBridge.pendingTargetState)
   }
 }

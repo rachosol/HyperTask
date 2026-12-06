@@ -1,11 +1,14 @@
 package com.rachosol.hypertask.service
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import com.example.model.ToggleMode
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -39,6 +42,9 @@ object HotspotAutomationBridge {
     get() = connectedFlag.get()
 
   val isConnectedFlow: StateFlow<Boolean> = _isConnectedFlow.asStateFlow()
+
+  val pendingTargetState: ToggleMode?
+    get() = activeRequest()?.mode
 
   internal fun markConnected(connected: Boolean) {
     connectedFlag.set(connected)
@@ -90,14 +96,45 @@ object HotspotAutomationBridge {
 class HyperTaskAccessibilityService : AccessibilityService() {
 
   private val mainHandler = Handler(Looper.getMainLooper())
+  private var pollingRequest: PendingHotspotRequest? = null
+  private var pollingDeadlineUptimeMs: Long = 0L
+
+  private val pollRunnable =
+    object : Runnable {
+      override fun run() {
+        val active = HotspotAutomationBridge.activeRequest()
+        if (active == null) {
+          stopPolling()
+          return
+        }
+
+        val handled = processHotspotRequest(eventClassName = "")
+        if (handled || HotspotAutomationBridge.activeRequest() == null) {
+          stopPolling()
+          return
+        }
+
+        if (SystemClock.uptimeMillis() < pollingDeadlineUptimeMs) {
+          mainHandler.postDelayed(this, POLL_INTERVAL_MS)
+        } else {
+          stopPolling()
+        }
+      }
+    }
 
   override fun onServiceConnected() {
     super.onServiceConnected()
+    enforceInteractiveWindowsServiceInfo()
     instance = this
     HotspotAutomationBridge.markConnected(true)
+    if (HotspotAutomationBridge.pendingTargetState != null) {
+      startPollingForPendingRequest()
+    }
   }
 
   override fun onUnbind(intent: Intent?): Boolean {
+    stopPolling()
+    mainHandler.removeCallbacksAndMessages(null)
     if (instance === this) {
       instance = null
     }
@@ -106,6 +143,8 @@ class HyperTaskAccessibilityService : AccessibilityService() {
   }
 
   override fun onDestroy() {
+    stopPolling()
+    mainHandler.removeCallbacksAndMessages(null)
     if (instance === this) {
       instance = null
     }
@@ -114,31 +153,91 @@ class HyperTaskAccessibilityService : AccessibilityService() {
   }
 
   override fun onInterrupt() {
-    // No persistent audio/visual feedback to interrupt
+    stopPolling()
   }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
-    val pkg = event.packageName?.toString().orEmpty()
-    if (pkg.isNotBlank() && pkg != SETTINGS_PACKAGE) return
-    processHotspotRequest(event.className?.toString().orEmpty())
+    // Zero-overhead fast path when no Hotspot automation request is pending
+    if (HotspotAutomationBridge.pendingTargetState == null) return
+
+    val handled = processHotspotRequest(event.className?.toString().orEmpty())
+    if (!handled && HotspotAutomationBridge.pendingTargetState != null) {
+      ensurePollingStarted()
+    }
   }
 
   /**
-   * Re-evaluates the current active window on demand (for example if TetherSettingsActivity was
-   * already in the foreground and did not emit a new window-state event immediately).
+   * Re-evaluates all interactive windows (including Settings behind the Keyguard lock screen)
+   * and retries every 300 ms for up to 3 seconds while a Hotspot request remains pending.
    */
-  fun tryProcessActiveWindow() {
-    mainHandler.post { processHotspotRequest(eventClassName = "") }
+  fun startPollingForPendingRequest() {
+    mainHandler.post {
+      val active = HotspotAutomationBridge.activeRequest() ?: return@post
+      pollingRequest = active
+      pollingDeadlineUptimeMs = SystemClock.uptimeMillis() + POLL_MAX_DURATION_MS
+      mainHandler.removeCallbacks(pollRunnable)
+      pollRunnable.run()
+    }
   }
 
-  private fun processHotspotRequest(eventClassName: String) {
-    val request = HotspotAutomationBridge.activeRequest() ?: return
-    val root = rootInActiveWindow ?: return
-    val rootPkg = root.packageName?.toString().orEmpty()
-    if (rootPkg.isNotBlank() && rootPkg != SETTINGS_PACKAGE) return
+  /** Backwards-compatible alias that triggers immediate scan + 300 ms retry window. */
+  fun tryProcessActiveWindow() {
+    startPollingForPendingRequest()
+  }
 
-    val switchNode = findHotspotSwitch(root, eventClassName) ?: return
+  private fun ensurePollingStarted() {
+    val active = HotspotAutomationBridge.activeRequest() ?: return
+    if (pollingRequest === active && SystemClock.uptimeMillis() < pollingDeadlineUptimeMs) {
+      return
+    }
+    pollingRequest = active
+    pollingDeadlineUptimeMs = SystemClock.uptimeMillis() + POLL_MAX_DURATION_MS
+    mainHandler.removeCallbacks(pollRunnable)
+    mainHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS)
+  }
+
+  private fun stopPolling() {
+    pollingRequest = null
+    pollingDeadlineUptimeMs = 0L
+    mainHandler.removeCallbacks(pollRunnable)
+  }
+
+  private fun enforceInteractiveWindowsServiceInfo() {
+    runCatching {
+      val info = serviceInfo ?: AccessibilityServiceInfo()
+      info.eventTypes =
+        info.eventTypes or
+          AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
+          AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
+          AccessibilityEvent.TYPE_WINDOWS_CHANGED
+      info.flags =
+        info.flags or
+          AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
+          AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+          AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+      serviceInfo = info
+    }
+  }
+
+  /**
+   * Scans ALL available windows in [getWindows] (including non-active windows positioned behind
+   * the Keyguard lock screen) for `com.android.settings`, locates the Portable Hotspot toggle,
+   * clicks it if needed, waits 500 ms, and executes [GLOBAL_ACTION_BACK].
+   *
+   * @return `true` if the pending request was completed on this pass.
+   */
+  internal fun processHotspotRequest(eventClassName: String): Boolean {
+    val request = HotspotAutomationBridge.activeRequest() ?: return false
+    val candidateRoots = findSettingsCandidateRoots()
+    if (candidateRoots.isEmpty()) return false
+
+    var switchNode: AccessibilityNodeInfo? = null
+    for (root in candidateRoots) {
+      switchNode = findHotspotSwitch(root, eventClassName)
+      if (switchNode != null) break
+    }
+    if (switchNode == null) return false
 
     val isCurrentlyChecked = switchNode.isChecked
     val targetOn =
@@ -152,9 +251,11 @@ class HyperTaskAccessibilityService : AccessibilityService() {
       val outcome =
         if (targetOn) HotspotAutomationOutcome.ALREADY_ON else HotspotAutomationOutcome.ALREADY_OFF
       if (HotspotAutomationBridge.completeRequest(request, outcome)) {
-        mainHandler.post { performGlobalAction(GLOBAL_ACTION_BACK) }
+        stopPolling()
+        mainHandler.postDelayed({ performGlobalAction(GLOBAL_ACTION_BACK) }, BACK_DELAY_MS)
+        return true
       }
-      return
+      return false
     }
 
     val clicked = clickSwitchOrContainer(switchNode)
@@ -162,12 +263,27 @@ class HyperTaskAccessibilityService : AccessibilityService() {
       val outcome =
         if (targetOn) HotspotAutomationOutcome.CHANGED_ON else HotspotAutomationOutcome.CHANGED_OFF
       if (HotspotAutomationBridge.completeRequest(request, outcome)) {
+        stopPolling()
         mainHandler.postDelayed({ performGlobalAction(GLOBAL_ACTION_BACK) }, BACK_DELAY_MS)
+        return true
       }
     }
+    return false
   }
 
-  private fun findHotspotSwitch(
+  /**
+   * Collects every window root belonging to `com.android.settings` from [getWindows] (even when
+   * `window.isActive == false` because the lock screen is on top), plus [rootInActiveWindow] as a
+   * fallback when [getWindows] is empty.
+   */
+  private fun findSettingsCandidateRoots(): List<AccessibilityNodeInfo> {
+    val windowList: List<AccessibilityWindowInfo> =
+      runCatching { windows }.getOrNull().orEmpty()
+    val fallbackActiveRoot = runCatching { rootInActiveWindow }.getOrNull()
+    return selectSettingsWindowRoots(windowList, fallbackActiveRoot)
+  }
+
+  internal fun findHotspotSwitch(
     root: AccessibilityNodeInfo,
     eventClassName: String,
   ): AccessibilityNodeInfo? {
@@ -182,7 +298,9 @@ class HyperTaskAccessibilityService : AccessibilityService() {
       }
     }
 
-    // Pass 2: If we are clearly inside Tether/Hotspot settings, pick the primary top Switch
+    // Pass 2: If we are clearly inside Tether/Hotspot settings, pick the primary top Switch.
+    // Behind Keyguard, isVisibleToUser can report false, so prefer visible switches first and
+    // gracefully fall back to any enabled toggle switch in the TetherSettings window.
     val isTetherWindow =
       TETHER_CLASS_HINTS.any { eventClassName.contains(it, ignoreCase = true) } ||
         allNodes.any { node ->
@@ -194,6 +312,7 @@ class HyperTaskAccessibilityService : AccessibilityService() {
 
     if (isTetherWindow) {
       return allNodes.firstOrNull { isCheckableToggleWidget(it) && it.isEnabled && it.isVisibleToUser }
+        ?: allNodes.firstOrNull { isCheckableToggleWidget(it) && it.isEnabled }
     }
     return null
   }
@@ -266,9 +385,47 @@ class HyperTaskAccessibilityService : AccessibilityService() {
     val isRunningFlow: StateFlow<Boolean>
       get() = HotspotAutomationBridge.isConnectedFlow
 
-    private const val SETTINGS_PACKAGE = "com.android.settings"
-    private const val BACK_DELAY_MS = 160L
+    const val SETTINGS_PACKAGE = "com.android.settings"
+    const val BACK_DELAY_MS = 500L
+    const val POLL_INTERVAL_MS = 300L
+    const val POLL_MAX_DURATION_MS = 3_000L
     private const val MAX_NODES_TRAVERSED = 200
+
+    /**
+     * Pure selection helper that collects `com.android.settings` roots across all windows,
+     * including inactive windows sitting behind the Keyguard lock screen.
+     */
+    internal fun selectSettingsWindowRoots(
+      windows: List<AccessibilityWindowInfo>,
+      fallbackActiveRoot: AccessibilityNodeInfo?,
+    ): List<AccessibilityNodeInfo> {
+      val activeSettings = mutableListOf<AccessibilityNodeInfo>()
+      val backgroundSettings = mutableListOf<AccessibilityNodeInfo>()
+
+      for (window in windows) {
+        val root = runCatching { window.root }.getOrNull() ?: continue
+        if (root.packageName?.toString() == SETTINGS_PACKAGE) {
+          if (window.isActive) {
+            activeSettings.add(root)
+          } else {
+            backgroundSettings.add(root)
+          }
+        }
+      }
+
+      val result = ArrayList<AccessibilityNodeInfo>(activeSettings.size + backgroundSettings.size + 1)
+      result.addAll(activeSettings)
+      result.addAll(backgroundSettings)
+
+      if (
+        result.isEmpty() &&
+          fallbackActiveRoot != null &&
+          fallbackActiveRoot.packageName?.toString() == SETTINGS_PACKAGE
+      ) {
+        result.add(fallbackActiveRoot)
+      }
+      return result
+    }
 
     private val HOTSPOT_KEYWORDS =
       listOf(

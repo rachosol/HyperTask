@@ -58,9 +58,9 @@
 
 | Berechtigung | Zweck | Optional? |
 | :--- | :--- | :---: |
-| `FOREGROUND_SERVICE` / `DATA_SYNC` / `RECEIVE_BOOT_COMPLETED` | Hält die lokale 24/7-Engine im Hintergrund aktiv und startet sie nach einem Neustart wieder. | Optional (nur bei aktivierter 24/7-Engine) |
+| `FOREGROUND_SERVICE` (`connectedDevice\|location\|dataSync`) / `RECEIVE_BOOT_COMPLETED` | Hält die lokale 24/7-Engine mit dauerhafter Benachrichtigung im Hintergrund aktiv und startet sie nach einem Neustart wieder. | Optional (nur bei aktivierter 24/7-Engine) |
 | `POST_NOTIFICATIONS` | Zeigt die Statusanzeige der Engine sowie benutzerdefinierte Routinen-Benachrichtigungen an. | Optional |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Prüft GPS-Geofences und liest die verbundene WLAN-SSID aus (Android-Systemanforderung). | Optional |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` / `ACCESS_BACKGROUND_LOCATION` | Prüft GPS-Geofences und liest die verbundene WLAN-SSID aus, auch bei ausgeschaltetem Bildschirm (Android-Anforderung). | Optional |
 | `BLUETOOTH_CONNECT` | Listet gekoppelte Bluetooth-Geräte auf und erkennt Verbindungs-/Trennungsereignisse. | Optional |
 | `READ_PHONE_STATE` | Erkennt aktive 4G/LTE- gegenüber 5G-NR-Mobilfunknetzen. | Optional |
 | `ACCESS_NOTIFICATION_POLICY` | Ermöglicht das Umschalten von „Nicht stören“ und vollständigem Lautlos-Modus. | Optional |
@@ -93,7 +93,7 @@
 
 - **Sprache & Nebenläufigkeit:** Kotlin 2.4, Kotlin Coroutines und reaktive `StateFlow`-/ `Flow`-Pipelines.
 - **UI & Design System:** 100 % Jetpack Compose mit Material Design 3, adaptiver `NavigationBar` / `NavigationRail`, lokalisierten `<plurals>` und `localeConfig`-Hot-Reload.
-- **Architektur:** Sauberes MVVM (`MainViewModel` + manuelle DI im `AppContainer`) mit modularer Engine (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
+- **Architektur:** Sauberes MVVM (`MainViewModel` + manuelle DI im `AppContainer`) mit modularer Engine (`BluetoothConnectionTracker`, `ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
 - **Persistenz:** Room 2.7 (`RoutineDao`, `ExecutionLogDao`, explizite Migrationen), Jetpack DataStore Preferences und Moshi-Codegen für portable JSON-Backups.
 - **System-APIs:** `ForegroundService`, `BroadcastReceiver`, `LocationManager`, `AudioManager`, `CameraManager` (Taschenlampe), `VibratorManager`, `TextToSpeech`, `UsageStatsManager`, `NotificationListenerService` und nativer `AccessibilityService`.
 

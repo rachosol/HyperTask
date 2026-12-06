@@ -63,6 +63,16 @@ class DeviceTelemetryMonitor(private val context: Context) {
     return fine || coarse
   }
 
+  fun hasBackgroundLocationPermission(): Boolean {
+    if (!hasLocationPermission()) return false
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+    } else {
+      true
+    }
+  }
+
   fun hasBluetoothPermission(): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
@@ -203,6 +213,12 @@ class DeviceTelemetryMonitor(private val context: Context) {
       } else {
         emptyList()
       }
+    val connectedDevices =
+      if (btEnabled && hasBtPerm) {
+        BluetoothConnectionTracker.getConnectedDevices(context)
+      } else {
+        emptyList()
+      }
 
     val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     val isWiredHeadsetConnected = detectWiredHeadset(audioManager)
@@ -279,6 +295,7 @@ class DeviceTelemetryMonitor(private val context: Context) {
       isNfcEnabled = isNfcEnabled,
       bluetoothEnabled = btEnabled,
       pairedBluetoothDevices = pairedDevices,
+      connectedBluetoothDevices = connectedDevices,
       isWiredHeadsetConnected = isWiredHeadsetConnected,
       isMediaPlaying = isMediaPlaying,
       latitude = lat,
@@ -295,6 +312,7 @@ class DeviceTelemetryMonitor(private val context: Context) {
       currentTimeFormatted = currentTimeFormatted,
       currentDayOfWeek = isoDay,
       hasLocationPermission = hasLocationPermission(),
+      hasBackgroundLocationPermission = hasBackgroundLocationPermission(),
       hasBluetoothPermission = hasBtPerm,
       hasNotificationPermission = hasNotificationPermission(),
       canWriteSettings = canWriteSettings(),
@@ -432,6 +450,8 @@ class DeviceTelemetryMonitor(private val context: Context) {
     val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
     val adapter = btManager?.adapter ?: return false
     if (!adapter.isEnabled) return false
+    val hasActivePeers = BluetoothConnectionTracker.getConnectedDevices(context).isNotEmpty()
+    if (hasActivePeers) return true
     return runCatching {
         val a2dp = adapter.getProfileConnectionState(BluetoothProfile.A2DP)
         val headset = adapter.getProfileConnectionState(BluetoothProfile.HEADSET)
@@ -540,15 +560,22 @@ object ConditionEvaluator {
       TriggerType.VPN_STATE -> telemetry.isVpnActive == trigger.requireEnabled
       TriggerType.NFC_STATE -> telemetry.isNfcEnabled == trigger.requireEnabled
       TriggerType.BLUETOOTH_DEVICE -> {
-        if (trigger.requireBtConnected) {
-          telemetry.bluetoothEnabled &&
-            (isBtAudioConnected ||
-              (trigger.btDeviceAddress.isNotBlank() &&
-                telemetry.pairedBluetoothDevices.any {
-                  it.address.equals(trigger.btDeviceAddress, ignoreCase = true)
-                }))
+        if (!telemetry.bluetoothEnabled) {
+          !trigger.requireBtConnected
         } else {
-          !telemetry.bluetoothEnabled || !isBtAudioConnected
+          val targetAddr = trigger.btDeviceAddress.trim()
+          val targetName = trigger.btDeviceName.trim()
+          val isActivelyConnected =
+            if (targetAddr.isNotBlank() || targetName.isNotBlank()) {
+              // Strictly match ONLY genuinely connected devices — never paired/bonded devices!
+              telemetry.connectedBluetoothDevices.any { peer ->
+                (targetAddr.isNotBlank() && peer.address.equals(targetAddr, ignoreCase = true)) ||
+                  (targetName.isNotBlank() && peer.name.equals(targetName, ignoreCase = true))
+              }
+            } else {
+              telemetry.connectedBluetoothDevices.isNotEmpty() || isBtAudioConnected
+            }
+          if (trigger.requireBtConnected) isActivelyConnected else !isActivelyConnected
         }
       }
       TriggerType.WIRED_HEADSET -> telemetry.isWiredHeadsetConnected == trigger.requireEnabled

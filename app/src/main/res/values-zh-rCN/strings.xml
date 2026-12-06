@@ -709,4 +709,12 @@
     <string name="a11y_msg_repaired_pending">已发送重启指令。如仍显示冻结，请在系统无障碍设置中关闭并重新开启 HyperTask。</string>
     <string name="a11y_msg_open_settings_no_adb">ADB 模式未激活：正在打开系统无障碍设置以手动启用。</string>
     <string name="a11y_msg_settings_error">无法打开 Android 无障碍设置。</string>
+    <!-- 24/7 引擎常驻通知、实时蓝牙状态与后台位置权限 -->
+    <plurals name="plural_engine_notification_text">
+        <item quantity="other">HyperTask 24/7 引擎运行中 • 正在监听 %1$d 条例程</item>
+    </plurals>
+    <string name="bg_location_notice_desc">请允许“始终允许”位置权限，以确保熄屏后 GPS 地理围栏和 Wi-Fi SSID 条件仍可正常运行。</string>
+    <string name="btn_grant_bg_location">始终允许位置权限（24/7）</string>
+    <string name="sensor_bt_connected_live">已连接：%1$s · %2$s</string>
+    <string name="sensor_bt_none_connected">无活跃连接 · %1$s</string>
 </resources>

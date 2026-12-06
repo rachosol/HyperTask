@@ -58,9 +58,9 @@
 
 | 権限 | 用途 | 任意か |
 | :--- | :--- | :---: |
-| `FOREGROUND_SERVICE` / `DATA_SYNC` / `RECEIVE_BOOT_COMPLETED` | 24/7 ローカルエンジンをバックグラウンドで維持し、端末再起動後に自動復旧します。 | 任意（24/7 エンジン有効時のみ） |
+| `FOREGROUND_SERVICE` (`connectedDevice\|location\|dataSync`) / `RECEIVE_BOOT_COMPLETED` | 常駐通知で 24/7 ローカルエンジンをバックグラウンド維持し、端末再起動後に自動復旧します。 | 任意（24/7 エンジン有効時のみ） |
 | `POST_NOTIFICATIONS` | エンジンの稼働ステータスとルーチンからのカスタム通知を表示します。 | 任意 |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | GPS ジオフェンスの判定と接続中 Wi-Fi の SSID 取得に使用します（Android 仕様）。 | 任意 |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` / `ACCESS_BACKGROUND_LOCATION` | 画面消灯時も含め GPS ジオフェンス判定と接続中 Wi-Fi の SSID 取得に使用します（Android 仕様）。 | 任意 |
 | `BLUETOOTH_CONNECT` | ペアリング済み Bluetooth デバイス一覧の取得および接続・切断の検知を行います。 | 任意 |
 | `READ_PHONE_STATE` | 4G/LTE と 5G NR ネットワーク種別を判定します。 | 任意 |
 | `ACCESS_NOTIFICATION_POLICY` | サイレントモードおよび完全無音の切替を許可します。 | 任意 |
@@ -93,7 +93,7 @@
 
 - **言語・非同期処理：** Kotlin 2.4、Kotlin Coroutines、`StateFlow` / `Flow` リアクティブ設計。
 - **UI・デザインシステム：** 100% Jetpack Compose + Material Design 3、アダプティブ `NavigationBar` / `NavigationRail`、`<plurals>` と `localeConfig` によるホットリロード。
-- **アーキテクチャ：** クリーン MVVM（`MainViewModel` + `AppContainer` コンストラクタ DI）とモジュラー自動化エンジン（`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`、`AccessibilityWatchdog`）。
+- **アーキテクチャ：** クリーン MVVM（`MainViewModel` + `AppContainer` コンストラクタ DI）とモジュラー自動化エンジン（`BluetoothConnectionTracker`、`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`、`AccessibilityWatchdog`）。
 - **データ永続化：** Room 2.7（`RoutineDao`、`ExecutionLogDao`、明示的マイグレーション）、Jetpack DataStore Preferences、Moshi コード生成による JSON バックアップ。
 - **システム API：** `ForegroundService`、`BroadcastReceiver`、`LocationManager`、`AudioManager`、`CameraManager`（ライト）、`VibratorManager`、`TextToSpeech`、`UsageStatsManager`、`NotificationListenerService`、ネイティブ `AccessibilityService`。
 

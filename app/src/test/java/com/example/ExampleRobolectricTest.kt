@@ -1,15 +1,21 @@
 package com.example
 
+import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.EnginePreferences
 import com.example.data.RoutineJsonCodec
 import com.example.data.RoutineRepository
 import com.example.engine.AccessibilityHealthState
 import com.example.engine.AccessibilityWatchdog
 import com.example.engine.ActionExecutor
 import com.example.engine.AdbPrivilegeManager
+import com.example.engine.AutomationMonitorService
 import com.example.engine.ConditionEvaluator
 import com.example.engine.DeviceTelemetryMonitor
 import com.example.engine.NotificationEventStore
@@ -20,6 +26,7 @@ import com.example.model.ActionBlock
 import com.example.model.ActionType
 import com.example.model.AppEventMode
 import com.example.model.AudioStreamTarget
+import com.example.model.BluetoothPeer
 import com.example.model.ChargingTargetType
 import com.example.model.DelayUnit
 import com.example.model.DeviceTelemetry
@@ -117,6 +124,11 @@ class ExampleRobolectricTest {
         assertTrue(
           localizedContext.resources
             .getQuantityString(R.plurals.plural_logs_count, qty, qty)
+            .isNotBlank()
+        )
+        assertTrue(
+          localizedContext.resources
+            .getQuantityString(R.plurals.plural_engine_notification_text, qty, qty)
             .isNotBlank()
         )
       }
@@ -704,5 +716,150 @@ class ExampleRobolectricTest {
         context.getString(R.string.exec_hotspot_panel, context.getString(ToggleMode.OFF.labelRes))
       )
     )
+  }
+
+  @Test
+  fun `bluetooth condition never false-positives on paired-only devices and requires active connection`() {
+    val carPeer = BluetoothPeer(name = "Mi Auto", address = "AA:BB:CC:DD:EE:01")
+    val budsPeer = BluetoothPeer(name = "Buds Pro", address = "11:22:33:44:55:66")
+
+    val targetCarTrigger =
+      TriggerBlock(
+        type = TriggerType.BLUETOOTH_DEVICE,
+        btDeviceName = "Mi Auto",
+        btDeviceAddress = "AA:BB:CC:DD:EE:01",
+        requireBtConnected = true,
+      )
+    val anyBtTrigger =
+      TriggerBlock(
+        type = TriggerType.BLUETOOTH_DEVICE,
+        btDeviceName = "",
+        btDeviceAddress = "",
+        requireBtConnected = true,
+      )
+    val disconnectedCarTrigger =
+      TriggerBlock(
+        type = TriggerType.BLUETOOTH_DEVICE,
+        btDeviceName = "Mi Auto",
+        btDeviceAddress = "AA:BB:CC:DD:EE:01",
+        requireBtConnected = false,
+      )
+
+    // 1. Bluetooth ON, car is PAIRED in bondedDevices, but NOT connected -> MUST BE FALSE!
+    val pairedNotConnectedTelemetry =
+      DeviceTelemetry(
+        bluetoothEnabled = true,
+        pairedBluetoothDevices = listOf(carPeer, budsPeer),
+        connectedBluetoothDevices = emptyList(),
+      )
+    assertFalse(
+      ConditionEvaluator.evaluateTrigger(
+        targetCarTrigger,
+        pairedNotConnectedTelemetry,
+        isBtAudioConnected = false,
+        isScreenInteractive = true,
+      )
+    )
+    assertFalse(
+      ConditionEvaluator.evaluateTrigger(
+        anyBtTrigger,
+        pairedNotConnectedTelemetry,
+        isBtAudioConnected = false,
+        isScreenInteractive = true,
+      )
+    )
+    assertTrue(
+      ConditionEvaluator.evaluateTrigger(
+        disconnectedCarTrigger,
+        pairedNotConnectedTelemetry,
+        isBtAudioConnected = false,
+        isScreenInteractive = true,
+      )
+    )
+
+    // 2. Another device (Buds Pro) is actively connected, NOT the car -> target car MUST BE FALSE, any BT MUST BE TRUE
+    val budsConnectedTelemetry =
+      pairedNotConnectedTelemetry.copy(connectedBluetoothDevices = listOf(budsPeer))
+    assertFalse(
+      ConditionEvaluator.evaluateTrigger(
+        targetCarTrigger,
+        budsConnectedTelemetry,
+        isBtAudioConnected = true,
+        isScreenInteractive = true,
+      )
+    )
+    assertTrue(
+      ConditionEvaluator.evaluateTrigger(
+        anyBtTrigger,
+        budsConnectedTelemetry,
+        isBtAudioConnected = true,
+        isScreenInteractive = true,
+      )
+    )
+
+    // 3. Target car IS actively connected -> MUST BE TRUE
+    val carConnectedTelemetry =
+      pairedNotConnectedTelemetry.copy(connectedBluetoothDevices = listOf(carPeer))
+    assertTrue(
+      ConditionEvaluator.evaluateTrigger(
+        targetCarTrigger,
+        carConnectedTelemetry,
+        isBtAudioConnected = true,
+        isScreenInteractive = true,
+      )
+    )
+    assertFalse(
+      ConditionEvaluator.evaluateTrigger(
+        disconnectedCarTrigger,
+        carConnectedTelemetry,
+        isBtAudioConnected = true,
+        isScreenInteractive = true,
+      )
+    )
+
+    // 4. Bluetooth adapter OFF -> MUST BE FALSE immediately even if stale peer list were passed
+    val btOffTelemetry = carConnectedTelemetry.copy(bluetoothEnabled = false)
+    assertFalse(
+      ConditionEvaluator.evaluateTrigger(
+        targetCarTrigger,
+        btOffTelemetry,
+        isBtAudioConnected = true,
+        isScreenInteractive = true,
+      )
+    )
+    assertTrue(
+      ConditionEvaluator.evaluateTrigger(
+        disconnectedCarTrigger,
+        btOffTelemetry,
+        isBtAudioConnected = false,
+        isScreenInteractive = true,
+      )
+    )
+  }
+
+  @Test
+  fun `monitor service recognizes real bluetooth ACL and profile link broadcasts and persists active routines`() {
+    assertTrue(AutomationMonitorService.isBluetoothLinkAction(BluetoothDevice.ACTION_ACL_CONNECTED))
+    assertTrue(AutomationMonitorService.isBluetoothLinkAction(BluetoothDevice.ACTION_ACL_DISCONNECTED))
+    assertTrue(
+      AutomationMonitorService.isBluetoothLinkAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+    )
+    assertTrue(
+      AutomationMonitorService.isBluetoothLinkAction(
+        BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED
+      )
+    )
+    assertFalse(AutomationMonitorService.isBluetoothLinkAction(Intent.ACTION_BATTERY_CHANGED))
+    assertFalse(AutomationMonitorService.isBluetoothLinkAction(null))
+
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val prefs = EnginePreferences(context)
+    kotlinx.coroutines.runBlocking {
+      prefs.setActiveMatchedRoutineIds(setOf("routine-car-hotspot", "routine-night"))
+      val loaded = prefs.getActiveMatchedRoutineIds()
+      assertEquals(setOf("routine-car-hotspot", "routine-night"), loaded)
+      prefs.setActiveMatchedRoutineIds(emptySet())
+      assertTrue(prefs.getActiveMatchedRoutineIds().isEmpty())
+    }
   }
 }

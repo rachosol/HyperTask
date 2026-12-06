@@ -58,9 +58,9 @@
 
 | Разрешение | Назначение | Необязательно? |
 | :--- | :--- | :---: |
-| `FOREGROUND_SERVICE` / `DATA_SYNC` / `RECEIVE_BOOT_COMPLETED` | Поддерживает работу фонового движка 24/7 и восстанавливает его после перезагрузки. | Да (только при включении движка 24/7) |
+| `FOREGROUND_SERVICE` (`connectedDevice\|location\|dataSync`) / `RECEIVE_BOOT_COMPLETED` | Поддерживает работу фонового движка 24/7 с постоянным уведомлением и восстанавливает его после перезагрузки. | Да (только при включении движка 24/7) |
 | `POST_NOTIFICATIONS` | Отображает статус работы движка и пользовательские уведомления сценариев. | Да |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Проверяет GPS-геозоны и читает SSID подключённой сети Wi-Fi (требование Android). | Да |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` / `ACCESS_BACKGROUND_LOCATION` | Проверяет GPS-геозоны и читает SSID подключённой сети Wi-Fi, в том числе при выключенном экране (требование Android). | Да |
 | `BLUETOOTH_CONNECT` | Показывает список сопряжённых Bluetooth-устройств и отслеживает подключения/отключения. | Да |
 | `READ_PHONE_STATE` | Определяет активный тип сотовой сети (4G/LTE или 5G NR). | Да |
 | `ACCESS_NOTIFICATION_POLICY` | Позволяет управлять режимом «Не беспокоить» и полной тишиной. | Да |
@@ -93,7 +93,7 @@
 
 - **Язык и асинхронность:** Kotlin 2.4, Kotlin Coroutines и реактивные потоки `StateFlow` / `Flow`.
 - **UI и дизайн-система:** 100% Jetpack Compose с Material Design 3, адаптивной навигацией (`NavigationBar` / `NavigationRail`), ресурсами `<plurals>` и горячим обновлением через `localeConfig`.
-- **Архитектура:** Чистый MVVM (`MainViewModel` + ручное внедрение зависимостей в `AppContainer`) и модульный движок (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
+- **Архитектура:** Чистый MVVM (`MainViewModel` + ручное внедрение зависимостей в `AppContainer`) и модульный движок (`BluetoothConnectionTracker`, `ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
 - **Хранение данных:** Room 2.7 (`RoutineDao`, `ExecutionLogDao`, явные миграции схемы), Jetpack DataStore Preferences и Moshi codegen для переносимых JSON-бэкапов.
 - **Системные API:** `ForegroundService`, `BroadcastReceiver`, `LocationManager`, `AudioManager`, `CameraManager` (фонарик), `VibratorManager`, `TextToSpeech`, `UsageStatsManager`, `NotificationListenerService` и нативный `AccessibilityService`.
 

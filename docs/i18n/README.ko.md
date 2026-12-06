@@ -58,9 +58,9 @@
 
 | 권한 | 목적 | 선택 여부 |
 | :--- | :--- | :---: |
-| `FOREGROUND_SERVICE` / `DATA_SYNC` / `RECEIVE_BOOT_COMPLETED` | 24/7 로컬 루틴 엔진을 백그라운드에서 유지하고 재부팅 후 자동 복구합니다. | 선택 (24/7 엔진 활성화 시) |
+| `FOREGROUND_SERVICE` (`connectedDevice\|location\|dataSync`) / `RECEIVE_BOOT_COMPLETED` | 고정 알림과 함께 24/7 로컬 루틴 엔진을 백그라운드에서 유지하고 재부팅 후 자동 복구합니다. | 선택 (24/7 엔진 활성화 시) |
 | `POST_NOTIFICATIONS` | 엔진 상태 표시 및 루틴에서 생성하는 사용자 지정 알림을 표시합니다. | 선택 |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | GPS 지오펜스를 평가하고 연결된 Wi-Fi SSID를 읽습니다(Android 요구 사항). | 선택 |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` / `ACCESS_BACKGROUND_LOCATION` | 화면이 꺼진 상태에서도 GPS 지오펜스를 평가하고 연결된 Wi-Fi SSID를 읽습니다(Android 요구 사항). | 선택 |
 | `BLUETOOTH_CONNECT` | 페어링된 Bluetooth 기기 목록을 불러오고 연결/해제 이벤트를 감지합니다. | 선택 |
 | `READ_PHONE_STATE` | 활성 모바일 네트워크가 4G/LTE인지 5G NR인지 판별합니다. | 선택 |
 | `ACCESS_NOTIFICATION_POLICY` | 방해 금지 모드 및 완전 무음 모드 전환을 허용합니다. | 선택 |
@@ -93,7 +93,7 @@
 
 - **언어 및 동시성:** Kotlin 2.4, Kotlin Coroutines, `StateFlow` / `Flow` 반응형 파이프라인.
 - **UI 및 디자인 시스템:** 100% Jetpack Compose + Material Design 3, 반응형 `NavigationBar` / `NavigationRail`, `<plurals>` 및 `localeConfig` 핫 리로드.
-- **아키텍처:** 클린 MVVM (`MainViewModel` + `AppContainer` 수동 생성자 DI) 및 모듈형 자동화 엔진 (`ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
+- **아키텍처:** 클린 MVVM (`MainViewModel` + `AppContainer` 수동 생성자 DI) 및 모듈형 자동화 엔진 (`BluetoothConnectionTracker`, `ConditionEvaluator`, `ActionExecutor`, `RoutineRevertPlanner`, `AutomationCoordinator`, `AdbPrivilegeManager`, `AccessibilityWatchdog`).
 - **데이터 저장:** Room 2.7 (`RoutineDao`, `ExecutionLogDao`, 명시적 마이그레이션), Jetpack DataStore Preferences, Moshi 코드 생성 기반 JSON 백업/복원.
 - **시스템 API:** `ForegroundService`, `BroadcastReceiver`, `LocationManager`, `AudioManager`, `CameraManager`(손전등), `VibratorManager`, `TextToSpeech`, `UsageStatsManager`, `NotificationListenerService`, 네이티브 `AccessibilityService`.
 

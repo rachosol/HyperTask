@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.R
 import com.example.model.ActionBlock
@@ -21,6 +22,7 @@ import com.example.model.TriggerType
 import com.example.model.VibrationPatternType
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.engineDataStore by preferencesDataStore(name = "hypertask_engine_prefs")
@@ -28,6 +30,7 @@ private val Context.engineDataStore by preferencesDataStore(name = "hypertask_en
 class EnginePreferences(private val context: Context) {
   private val keyEngineEnabled = booleanPreferencesKey("background_engine_enabled")
   private val keyLastEvalAt = longPreferencesKey("last_eval_at")
+  private val keyActiveMatchedRoutines = stringSetPreferencesKey("active_matched_routine_ids")
 
   val isEngineEnabled: Flow<Boolean> =
     context.engineDataStore.data.map { prefs -> prefs[keyEngineEnabled] ?: false }
@@ -35,12 +38,21 @@ class EnginePreferences(private val context: Context) {
   val lastEvaluatedAt: Flow<Long> =
     context.engineDataStore.data.map { prefs -> prefs[keyLastEvalAt] ?: 0L }
 
+  suspend fun isEngineEnabledOnce(): Boolean = isEngineEnabled.first()
+
   suspend fun setEngineEnabled(enabled: Boolean) {
     context.engineDataStore.edit { prefs -> prefs[keyEngineEnabled] = enabled }
   }
 
   suspend fun updateLastEvaluated(timestamp: Long) {
     context.engineDataStore.edit { prefs -> prefs[keyLastEvalAt] = timestamp }
+  }
+
+  suspend fun getActiveMatchedRoutineIds(): Set<String> =
+    context.engineDataStore.data.map { prefs -> prefs[keyActiveMatchedRoutines] ?: emptySet() }.first()
+
+  suspend fun setActiveMatchedRoutineIds(ids: Set<String>) {
+    context.engineDataStore.edit { prefs -> prefs[keyActiveMatchedRoutines] = ids }
   }
 }
 

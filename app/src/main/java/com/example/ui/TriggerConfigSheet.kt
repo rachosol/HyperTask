@@ -88,7 +88,14 @@ fun TriggerConfigBottomSheet(
   val locationPermLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
       onRefreshTelemetry()
-      onCaptureLocation(draft.id)
+      if (draft.type == TriggerType.LOCATION_ZONE) {
+        onCaptureLocation(draft.id)
+      }
+    }
+
+  val bgLocationPermLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+      onRefreshTelemetry()
     }
 
   val btPermLauncher =
@@ -155,9 +162,32 @@ fun TriggerConfigBottomSheet(
                 )
               }
             },
+            onRequestBackgroundLocation = {
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                bgLocationPermLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+              }
+            },
             onUpdate = { draft = it },
           )
-        TriggerType.WIFI_NETWORK -> WifiConfig(draft, telemetry) { draft = it }
+        TriggerType.WIFI_NETWORK ->
+          WifiConfig(
+            draft = draft,
+            telemetry = telemetry,
+            onRequestForegroundLocation = {
+              locationPermLauncher.launch(
+                arrayOf(
+                  Manifest.permission.ACCESS_FINE_LOCATION,
+                  Manifest.permission.ACCESS_COARSE_LOCATION,
+                )
+              )
+            },
+            onRequestBackgroundLocation = {
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                bgLocationPermLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+              }
+            },
+            onUpdate = { draft = it },
+          )
         TriggerType.HOTSPOT_STATE ->
           BinaryConditionConfig(
             isEnabled = draft.requireEnabled,
@@ -614,6 +644,7 @@ private fun LocationZoneConfig(
   telemetry: DeviceTelemetry,
   isCapturing: Boolean,
   onCapture: () -> Unit,
+  onRequestBackgroundLocation: () -> Unit,
   onUpdate: (TriggerBlock) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -678,6 +709,40 @@ private fun LocationZoneConfig(
         }
       }
     }
+    if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+        telemetry.hasLocationPermission &&
+        !telemetry.hasBackgroundLocationPermission
+    ) {
+      BackgroundLocationNoticeCard(onRequestBackgroundLocation = onRequestBackgroundLocation)
+    }
+  }
+}
+
+@Composable
+private fun BackgroundLocationNoticeCard(onRequestBackgroundLocation: () -> Unit) {
+  Surface(
+    shape = RoundedCornerShape(14.dp),
+    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(
+        text = stringResource(R.string.bg_location_notice_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      OutlinedButton(
+        onClick = onRequestBackgroundLocation,
+        modifier = Modifier.fillMaxWidth().testTag("grant_bg_location_button"),
+        shape = RoundedCornerShape(12.dp),
+      ) {
+        Icon(Icons.Rounded.Security, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.btn_grant_bg_location))
+      }
+    }
   }
 }
 
@@ -685,6 +750,8 @@ private fun LocationZoneConfig(
 private fun WifiConfig(
   draft: TriggerBlock,
   telemetry: DeviceTelemetry,
+  onRequestForegroundLocation: () -> Unit,
+  onRequestBackgroundLocation: () -> Unit,
   onUpdate: (TriggerBlock) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -714,6 +781,21 @@ private fun WifiConfig(
       ) {
         Text(stringResource(R.string.btn_use_current_wifi, telemetry.wifiSsid))
       }
+    }
+    if (!telemetry.hasLocationPermission) {
+      OutlinedButton(
+        onClick = onRequestForegroundLocation,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+      ) {
+        Icon(Icons.Rounded.Security, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.btn_grant_sensor_perms))
+      }
+    } else if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !telemetry.hasBackgroundLocationPermission
+    ) {
+      BackgroundLocationNoticeCard(onRequestBackgroundLocation = onRequestBackgroundLocation)
     }
   }
 }

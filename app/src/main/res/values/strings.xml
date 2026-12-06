@@ -756,4 +756,13 @@
     <string name="a11y_msg_repaired_pending">Restart sequence sent. If it stays frozen, toggle HyperTask off and on in Accessibility Settings.</string>
     <string name="a11y_msg_open_settings_no_adb">ADB Mode is not active: opening Accessibility Settings for manual activation.</string>
     <string name="a11y_msg_settings_error">Could not open Android Accessibility Settings.</string>
+    <!-- 24/7 Engine Notification, Live Bluetooth Telemetry & Background Location -->
+    <plurals name="plural_engine_notification_text">
+        <item quantity="one">HyperTask 24/7 Engine active • Monitoring %1$d routine</item>
+        <item quantity="other">HyperTask 24/7 Engine active • Monitoring %1$d routines</item>
+    </plurals>
+    <string name="bg_location_notice_desc">Allow location all the time so GPS geofences and Wi-Fi SSID routines keep working when the screen is off.</string>
+    <string name="btn_grant_bg_location">Allow location all the time (24/7)</string>
+    <string name="sensor_bt_connected_live">Connected: %1$s · %2$s</string>
+    <string name="sensor_bt_none_connected">No active link · %1$s</string>
 </resources>

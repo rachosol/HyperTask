@@ -98,6 +98,11 @@ fun MonitorScreen(
       onRefreshTelemetry()
     }
 
+  val bgLocationPermLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+      onRefreshTelemetry()
+    }
+
   val exportDocLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
       if (uri != null) {
@@ -253,11 +258,19 @@ fun MonitorScreen(
               title = stringResource(R.string.sensor_bt_title),
               value =
                 if (telemetry.bluetoothEnabled) {
-                  pluralStringResource(
-                    R.plurals.plural_bt_paired_sensor,
-                    telemetry.pairedBluetoothDevices.size,
-                    telemetry.pairedBluetoothDevices.size,
-                  )
+                  val pairedText =
+                    pluralStringResource(
+                      R.plurals.plural_bt_paired_sensor,
+                      telemetry.pairedBluetoothDevices.size,
+                      telemetry.pairedBluetoothDevices.size,
+                    )
+                  if (telemetry.connectedBluetoothDevices.isNotEmpty()) {
+                    val names =
+                      telemetry.connectedBluetoothDevices.joinToString(", ") { it.name }
+                    stringResource(R.string.sensor_bt_connected_live, names, pairedText)
+                  } else {
+                    stringResource(R.string.sensor_bt_none_connected, pairedText)
+                  }
                 } else {
                   stringResource(R.string.sensor_bt_off)
                 },
@@ -336,6 +349,19 @@ fun MonitorScreen(
                 shape = RoundedCornerShape(14.dp),
               ) {
                 Text(stringResource(R.string.btn_grant_sensor_perms))
+              }
+            } else if (
+              Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                !telemetry.hasBackgroundLocationPermission
+            ) {
+              OutlinedButton(
+                onClick = {
+                  bgLocationPermLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                },
+                modifier = Modifier.fillMaxWidth().testTag("grant_bg_location_monitor_button"),
+                shape = RoundedCornerShape(14.dp),
+              ) {
+                Text(stringResource(R.string.btn_grant_bg_location))
               }
             }
           }

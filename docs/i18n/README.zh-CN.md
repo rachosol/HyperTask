@@ -58,9 +58,9 @@
 
 | 权限 | 用途 | 是否可选 |
 | :--- | :--- | :---: |
-| `FOREGROUND_SERVICE` / `DATA_SYNC` / `RECEIVE_BOOT_COMPLETED` | 保持 24/7 本地引擎在后台持续运行，并在设备重启后自动恢复。 | 可选（仅开启 24/7 引擎时） |
+| `FOREGROUND_SERVICE` (`connectedDevice\|location\|dataSync`) / `RECEIVE_BOOT_COMPLETED` | 通过常驻前台通知保持 24/7 本地引擎持续运行，并在设备重启后自动恢复。 | 可选（仅开启 24/7 引擎时） |
 | `POST_NOTIFICATIONS` | 显示后台引擎常驻状态通知以及例程触发的自定义提醒。 | 可选 |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | 判断 GPS 地理围栏并读取当前已连接的 Wi-Fi SSID（Android 系统要求）。 | 可选 |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` / `ACCESS_BACKGROUND_LOCATION` | 在亮屏或息屏状态下判断 GPS 地理围栏并读取当前已连接的 Wi-Fi SSID（Android 系统要求）。 | 可选 |
 | `BLUETOOTH_CONNECT` | 获取已配对蓝牙设备列表并监听连接/断开状态。 | 可选 |
 | `READ_PHONE_STATE` | 检测当前移动网络为 4G/LTE 还是 5G NR。 | 可选 |
 | `ACCESS_NOTIFICATION_POLICY` | 允许切换勿扰模式与完全静音模式。 | 可选 |
@@ -93,7 +93,7 @@
 
 - **语言与并发：** Kotlin 2.4、Kotlin Coroutines 与 `StateFlow` / `Flow` 响应式数据流。
 - **界面与设计系统：** 100% Jetpack Compose + Material Design 3、自适应 `NavigationBar` / `NavigationRail` 布局、`<plurals>` 复数资源与 `localeConfig` 实时热重载。
-- **架构设计：** 清晰的 MVVM（`MainViewModel` + `AppContainer` 手动构造注入）搭配模块化引擎（`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`、`AccessibilityWatchdog`）。
+- **架构设计：** 清晰的 MVVM（`MainViewModel` + `AppContainer` 手动构造注入）搭配模块化引擎（`BluetoothConnectionTracker`、`ConditionEvaluator`、`ActionExecutor`、`RoutineRevertPlanner`、`AutomationCoordinator`、`AdbPrivilegeManager`、`AccessibilityWatchdog`）。
 - **本地存储：** Room 2.7（`RoutineDao`、`ExecutionLogDao`、显式数据库迁移）、Jetpack DataStore Preferences 与 Moshi 代码生成（JSON 备份与恢复）。
 - **系统 API：** `ForegroundService`、`BroadcastReceiver`、`LocationManager`、`AudioManager`、`CameraManager`（手电筒）、`VibratorManager`、`TextToSpeech`、`UsageStatsManager`、`NotificationListenerService` 及原生 `AccessibilityService`。
 

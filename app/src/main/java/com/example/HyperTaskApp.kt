@@ -9,6 +9,7 @@ import com.example.engine.AccessibilityWatchdog
 import com.example.engine.ActionExecutor
 import com.example.engine.AdbPrivilegeManager
 import com.example.engine.AutomationCoordinator
+import com.example.engine.BluetoothConnectionTracker
 import com.example.engine.DeviceTelemetryMonitor
 import com.example.engine.NotificationChannels
 import java.util.Locale
@@ -63,8 +64,14 @@ class HyperTaskApp : Application() {
     super.onCreate()
     NotificationChannels.ensureCreated(this)
     container = AppContainer(this)
+    BluetoothConnectionTracker.ensureInitialized(this)
     appScope.launch {
       AccessibilityWatchdog.ensureAccessibilityServiceAlive(this@HyperTaskApp)
+      val engineEnabled =
+        runCatching { container.preferences.isEngineEnabledOnce() }.getOrDefault(false)
+      if (engineEnabled) {
+        container.coordinator.setBackgroundEngineEnabled(true)
+      }
     }
   }
 

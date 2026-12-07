@@ -171,7 +171,7 @@
     <string name="tpl_home_speech">欢迎回家，已开启正常声音模式。</string>
 
     <string name="hero_banner_cd">HyperTask 自动化横幅</string>
-    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d 个已启用</string>
+    <string name="hero_status_active">%1$d 个已启用</string>
     <string name="hero_engine_on">24/7 引擎开启</string>
     <string name="hero_engine_manual">手动模式</string>
     <string name="hero_subtitle">支持拖拽积木块的智能快捷指令引擎</string>
@@ -658,7 +658,7 @@
         <item quantity="other">%1$d 天</item>
     </plurals>
     <plurals name="plural_active_routines">
-        <item quantity="other">HyperOS 4.0.3.0 · %1$d 个运行中的例程</item>
+        <item quantity="other">%1$d 个运行中的例程</item>
     </plurals>
     <plurals name="plural_bt_paired_short">
         <item quantity="other">已配对 %1$d 个</item>

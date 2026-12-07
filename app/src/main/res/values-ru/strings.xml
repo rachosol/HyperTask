@@ -180,7 +180,7 @@
 
     <!-- Экран сценариев -->
     <string name="hero_banner_cd">Баннер автоматизации HyperTask</string>
-    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d активн.</string>
+    <string name="hero_status_active">%1$d активн.</string>
     <string name="hero_engine_on">Движок 24/7 ВКЛ</string>
     <string name="hero_engine_manual">Вручную</string>
     <string name="hero_subtitle">Умные сценарии и визуальные блоки для вашего устройства</string>
@@ -698,10 +698,10 @@
         <item quantity="other">%1$d дней</item>
     </plurals>
     <plurals name="plural_active_routines">
-        <item quantity="one">HyperOS 4.0.3.0 · %1$d активный сценарий</item>
-        <item quantity="few">HyperOS 4.0.3.0 · %1$d активных сценария</item>
-        <item quantity="many">HyperOS 4.0.3.0 · %1$d активных сценариев</item>
-        <item quantity="other">HyperOS 4.0.3.0 · %1$d активных сценариев</item>
+        <item quantity="one">%1$d активный сценарий</item>
+        <item quantity="few">%1$d активных сценария</item>
+        <item quantity="many">%1$d активных сценариев</item>
+        <item quantity="other">%1$d активных сценариев</item>
     </plurals>
     <plurals name="plural_bt_paired_short">
         <item quantity="one">%1$d сопряжённое</item>

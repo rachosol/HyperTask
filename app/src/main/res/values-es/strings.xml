@@ -171,7 +171,7 @@
     <string name="tpl_home_speech">Bienvenido a casa. Modo normal activado.</string>
 
     <string name="hero_banner_cd">Banner de automatización HyperTask</string>
-    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d activas</string>
+    <string name="hero_status_active">%1$d activas</string>
     <string name="hero_engine_on">Motor 24/7 ON</string>
     <string name="hero_engine_manual">Manual</string>
     <string name="hero_subtitle">Atajos inteligentes y bloques arrastrables para tu dispositivo</string>
@@ -680,8 +680,8 @@
         <item quantity="other">%1$d días</item>
     </plurals>
     <plurals name="plural_active_routines">
-        <item quantity="one">HyperOS 4.0.3.0 · %1$d rutina activa</item>
-        <item quantity="other">HyperOS 4.0.3.0 · %1$d rutinas activas</item>
+        <item quantity="one">%1$d rutina activa</item>
+        <item quantity="other">%1$d rutinas activas</item>
     </plurals>
     <plurals name="plural_bt_paired_short">
         <item quantity="one">%1$d vinculado</item>

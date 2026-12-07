@@ -180,7 +180,7 @@
 
     <!-- Routines Screen -->
     <string name="hero_banner_cd">HyperTask automation banner</string>
-    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d active</string>
+    <string name="hero_status_active">%1$d active</string>
     <string name="hero_engine_on">24/7 Engine ON</string>
     <string name="hero_engine_manual">Manual</string>
     <string name="hero_subtitle">Smart shortcuts &amp; drag-and-drop blocks for your device</string>
@@ -696,8 +696,8 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <plurals name="plural_active_routines">
-        <item quantity="one">HyperOS 4.0.3.0 · %1$d active routine</item>
-        <item quantity="other">HyperOS 4.0.3.0 · %1$d active routines</item>
+        <item quantity="one">%1$d active routine</item>
+        <item quantity="other">%1$d active routines</item>
     </plurals>
     <plurals name="plural_bt_paired_short">
         <item quantity="one">%1$d paired</item>

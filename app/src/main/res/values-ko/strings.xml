@@ -171,7 +171,7 @@
     <string name="tpl_home_speech">집에 오신 것을 환영합니다. 일반 소리 모드가 활성화되었습니다.</string>
 
     <string name="hero_banner_cd">HyperTask 자동화 배너</string>
-    <string name="hero_status_active">HyperOS 4.0.3.0 · %1$d개 활성</string>
+    <string name="hero_status_active">%1$d개 활성</string>
     <string name="hero_engine_on">24/7 엔진 ON</string>
     <string name="hero_engine_manual">수동</string>
     <string name="hero_subtitle">드래그 앤 드롭 블록 기반 스마트 단축어</string>
@@ -658,7 +658,7 @@
         <item quantity="other">%1$d일</item>
     </plurals>
     <plurals name="plural_active_routines">
-        <item quantity="other">HyperOS 4.0.3.0 · 활성 루틴 %1$d개</item>
+        <item quantity="other">활성 루틴 %1$d개</item>
     </plurals>
     <plurals name="plural_bt_paired_short">
         <item quantity="other">페어링 %1$d대</item>

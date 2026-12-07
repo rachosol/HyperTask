@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <!-- Legacy Bluetooth for API <= 30 -->
     <uses-permission
@@ -75,6 +76,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="com.rachosol.hypertask.service.LockscreenTrampolineActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:turnScreenOn="true" />
+
         <service
             android:name="com.example.engine.AutomationMonitorService"
             android:exported="false"
@@ -121,6 +131,10 @@
                 <action android:name="android.nfc.action.ADAPTER_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name="com.example.engine.EngineResurrectionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

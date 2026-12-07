@@ -1,5 +1,7 @@
 package com.example
 
+import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
@@ -7,6 +9,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.os.PowerManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -21,7 +24,9 @@ import com.example.engine.AdbPrivilegeManager
 import com.example.engine.AutomationMonitorService
 import com.example.engine.ConditionEvaluator
 import com.example.engine.DeviceTelemetryMonitor
+import com.example.engine.EngineResurrectionScheduler
 import com.example.engine.HotspotAutomationController
+import com.example.engine.NotificationChannels
 import com.example.engine.NotificationEventStore
 import com.example.engine.ObservedNotification
 import com.example.engine.RoutineRevertPlanner
@@ -49,6 +54,7 @@ import com.example.model.TriggerType
 import com.rachosol.hypertask.service.HotspotAutomationBridge
 import com.rachosol.hypertask.service.HotspotAutomationOutcome
 import com.rachosol.hypertask.service.HyperTaskAccessibilityService
+import com.rachosol.hypertask.service.LockscreenTrampolineActivity
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -916,5 +922,56 @@ class ExampleRobolectricTest {
     assertEquals(ToggleMode.ON, HotspotAutomationBridge.pendingTargetState)
     HotspotAutomationBridge.cancelPending()
     assertEquals(null, HotspotAutomationBridge.pendingTargetState)
+  }
+
+  @Test
+  fun `immortal 24-7 engine uses IMPORTANCE_DEFAULT channel, schedules 1s alarm, and builds 50ms gesture + lockscreen trampoline`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    // 1. Engine notification channel must be IMPORTANCE_DEFAULT so HyperOS does not purge it
+    NotificationChannels.ensureCreated(context)
+    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val engineChannel = nm.getNotificationChannel(NotificationChannels.CHANNEL_ENGINE)
+    assertTrue("Expected engine NotificationChannel to exist", engineChannel != null)
+    assertEquals(NotificationManager.IMPORTANCE_DEFAULT, engineChannel!!.importance)
+
+    // 2. +1s AlarmManager resurrection & 15m WorkManager constants
+    assertEquals(1_000L, EngineResurrectionScheduler.RESTART_ALARM_DELAY_MS)
+    assertEquals(15L, EngineResurrectionScheduler.KEEPALIVE_INTERVAL_MINUTES)
+    assertTrue(EngineResurrectionScheduler.scheduleExactRestartAlarm(context))
+    EngineResurrectionScheduler.cancelRestartAlarm(context)
+
+    // 3. AccessibilityService 15s watchdog, 300ms verification delay, and 50ms tap gesture builder
+    assertEquals(15_000L, HyperTaskAccessibilityService.ENGINE_WATCHDOG_INTERVAL_MS)
+    assertEquals(300L, HyperTaskAccessibilityService.GESTURE_VERIFY_DELAY_MS)
+    assertEquals(50L, HyperTaskAccessibilityService.GESTURE_TAP_DURATION_MS)
+    assertEquals(500L, HyperTaskAccessibilityService.BACK_DELAY_MS)
+
+    val validGesture = HyperTaskAccessibilityService.buildTapGesture(Rect(800, 420, 960, 500))
+    assertTrue("Expected valid tap GestureDescription", validGesture != null)
+    assertEquals(1, validGesture!!.strokeCount)
+    assertEquals(50L, validGesture.getStroke(0).duration)
+    assertEquals(null, HyperTaskAccessibilityService.buildTapGesture(Rect(0, 0, 0, 0)))
+
+    // 4. LockscreenTrampolineActivity routing when locked or screen-off
+    assertEquals(350L, LockscreenTrampolineActivity.TRAMPOLINE_LAUNCH_DELAY_MS)
+    assertEquals(5_000L, LockscreenTrampolineActivity.TRAMPOLINE_WAKE_LOCK_MS)
+    val trampolineIntent = LockscreenTrampolineActivity.createLaunchIntent(context)
+    assertTrue((trampolineIntent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
+
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+    val controller = HotspotAutomationController(context, AdbPrivilegeManager(context))
+
+    org.robolectric.Shadows.shadowOf(powerManager).setIsInteractive(true)
+    org.robolectric.Shadows.shadowOf(keyguardManager).setKeyguardLocked(false)
+    assertFalse(controller.shouldUseLockscreenTrampoline(powerManager, keyguardManager))
+
+    org.robolectric.Shadows.shadowOf(keyguardManager).setKeyguardLocked(true)
+    assertTrue(controller.shouldUseLockscreenTrampoline(powerManager, keyguardManager))
+
+    org.robolectric.Shadows.shadowOf(keyguardManager).setKeyguardLocked(false)
+    org.robolectric.Shadows.shadowOf(powerManager).setIsInteractive(false)
+    assertTrue(controller.shouldUseLockscreenTrampoline(powerManager, keyguardManager))
   }
 }

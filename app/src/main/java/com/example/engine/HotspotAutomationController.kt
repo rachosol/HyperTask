@@ -1,15 +1,14 @@
 package com.example.engine
 
-import android.content.ComponentName
+import android.app.KeyguardManager
 import android.content.Context
-import android.content.Intent
 import android.os.PowerManager
-import android.provider.Settings
 import com.example.R
 import com.example.model.ToggleMode
 import com.rachosol.hypertask.service.HotspotAutomationBridge
 import com.rachosol.hypertask.service.HotspotAutomationOutcome
 import com.rachosol.hypertask.service.HyperTaskAccessibilityService
+import com.rachosol.hypertask.service.LockscreenTrampolineActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -17,8 +16,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Coordinates Portable Hotspot activation and deactivation via HyperOS TetherSettings +
- * [HyperTaskAccessibilityService]. Briefly wakes the screen with a temporary 4-second [PowerManager.WakeLock]
- * so HyperOS renders Settings even when the phone is locked with the screen off in a pocket.
+ * [HyperTaskAccessibilityService].
+ *
+ * When the device is locked ([KeyguardManager.isKeyguardLocked]) or the display is off
+ * (`!PowerManager.isInteractive`), routes through [LockscreenTrampolineActivity] (which wakes the
+ * screen above Keyguard and waits 350 ms before launching TetherSettings) alongside a temporary
+ * WakeLock that is always released upon completion.
  */
 class HotspotAutomationController(
   private val context: Context,
@@ -53,54 +56,30 @@ class HotspotAutomationController(
       )
     }
 
-    val powerManager = context.applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
-    val wasScreenOff = powerManager?.isInteractive == false
-    val wakeLock = acquireTemporaryScreenWakeLock(powerManager)
+    val powerManager =
+      context.applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+    val keyguardManager =
+      context.applicationContext.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+    val needsLockscreenTrampoline = shouldUseLockscreenTrampoline(powerManager, keyguardManager)
+    val wakeLockTimeout =
+      if (needsLockscreenTrampoline) LOCKED_WAKE_LOCK_TIMEOUT_MS else WAKE_LOCK_TIMEOUT_MS
+    val wakeLock = acquireTemporaryScreenWakeLock(powerManager, wakeLockTimeout)
 
     try {
-      if (wasScreenOff && wakeLock != null) {
-        // Give Display/WindowManager a brief moment to turn on before launching TetherSettingsActivity
-        delay(SCREEN_WAKE_SETTLE_DELAY_MS)
-      }
-
       val pendingOutcome =
         if (canUseAccessibility) HotspotAutomationBridge.beginRequest(mode) else null
 
       val opened =
         withContext(Dispatchers.Main.immediate) {
-          val hyperOsTetherIntent =
-            Intent().apply {
-              component =
-                ComponentName(
-                  "com.android.settings",
-                  "com.android.settings.Settings\$TetherSettingsActivity",
-                )
-              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-            }
-          val legacyTetherIntent =
-            Intent().apply {
-              component = ComponentName("com.android.settings", "com.android.settings.TetherSettings")
-              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-            }
-          val fallbackIntent =
-            Intent(Settings.ACTION_WIRELESS_SETTINGS).apply {
-              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-          runCatching {
-              context.startActivity(hyperOsTetherIntent)
-              true
-            }
-            .getOrDefault(false) ||
+          if (needsLockscreenTrampoline) {
             runCatching {
-                context.startActivity(legacyTetherIntent)
+                context.startActivity(LockscreenTrampolineActivity.createLaunchIntent(context))
                 true
               }
-              .getOrDefault(false) ||
-            runCatching {
-                context.startActivity(fallbackIntent)
-                true
-              }
-              .getOrDefault(false)
+              .getOrDefault(false) || LockscreenTrampolineActivity.launchTetherSettings(context)
+          } else {
+            LockscreenTrampolineActivity.launchTetherSettings(context)
+          }
         }
 
       if (!opened) {
@@ -109,10 +88,13 @@ class HotspotAutomationController(
       }
 
       if (pendingOutcome != null) {
-        // Kick off immediate scan + 300 ms retry polling for 3 s across all interactive windows
+        // Kick off immediate scan + 300 ms retry polling across rootInActiveWindow & service.windows
         HyperTaskAccessibilityService.instance?.startPollingForPendingRequest()
 
-        val outcome = withTimeoutOrNull(AWAIT_OUTCOME_TIMEOUT_MS) { pendingOutcome.await() }
+        val awaitTimeout =
+          if (needsLockscreenTrampoline) LOCKED_AWAIT_OUTCOME_TIMEOUT_MS
+          else AWAIT_OUTCOME_TIMEOUT_MS
+        val outcome = withTimeoutOrNull(awaitTimeout) { pendingOutcome.await() }
 
         if (outcome == null) {
           HotspotAutomationBridge.cancelPending()
@@ -148,12 +130,24 @@ class HotspotAutomationController(
 
       return context.getString(R.string.exec_hotspot_panel, context.getString(mode.labelRes))
     } finally {
+      if (needsLockscreenTrampoline) {
+        LockscreenTrampolineActivity.finishSafely()
+      }
       releaseWakeLockSafely(wakeLock)
     }
   }
 
+  internal fun shouldUseLockscreenTrampoline(
+    powerManager: PowerManager?,
+    keyguardManager: KeyguardManager?,
+  ): Boolean {
+    val screenOff = powerManager?.isInteractive == false
+    val locked = keyguardManager?.isKeyguardLocked == true
+    return screenOff || locked
+  }
+
   /**
-   * Acquires a temporary 4-second WakeLock that wakes the screen so HyperOS draws TetherSettings
+   * Acquires a temporary WakeLock that wakes the screen so HyperOS draws TetherSettings
    * even when locked/screen-off. Falls back to [PowerManager.PARTIAL_WAKE_LOCK] if screen wake is denied.
    */
   internal fun acquireTemporaryScreenWakeLock(
@@ -198,8 +192,9 @@ class HotspotAutomationController(
   companion object {
     const val WAKE_LOCK_TAG = "HyperTask:HotspotWakeLock"
     const val WAKE_LOCK_TIMEOUT_MS = 4_000L
-    private const val SCREEN_WAKE_SETTLE_DELAY_MS = 180L
-    private const val AWAIT_OUTCOME_TIMEOUT_MS = 3_400L
+    const val LOCKED_WAKE_LOCK_TIMEOUT_MS = 5_000L
+    private const val AWAIT_OUTCOME_TIMEOUT_MS = 3_600L
+    private const val LOCKED_AWAIT_OUTCOME_TIMEOUT_MS = 4_500L
     private const val BACK_ACTION_GRACE_MS = 550L
   }
 }

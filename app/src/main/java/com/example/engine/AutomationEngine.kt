@@ -42,21 +42,27 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 object NotificationChannels {
-  const val CHANNEL_ENGINE = "hypertask_engine"
+  const val CHANNEL_ENGINE = "hypertask_engine_v2"
+  private const val LEGACY_CHANNEL_ENGINE = "hypertask_engine"
   const val CHANNEL_ALERTS = "hypertask_alerts"
 
   fun ensureCreated(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      // Replace legacy IMPORTANCE_LOW channel so HyperOS memory manager does not purge the ongoing notification
+      runCatching { nm.deleteNotificationChannel(LEGACY_CHANNEL_ENGINE) }
       val engineChannel =
         NotificationChannel(
             CHANNEL_ENGINE,
             context.getString(R.string.engine_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
+            NotificationManager.IMPORTANCE_DEFAULT,
           )
           .apply {
             description = context.getString(R.string.engine_channel_desc)
+            setSound(null, null)
+            enableVibration(false)
             setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
           }
       val alertsChannel =
         NotificationChannel(
@@ -258,10 +264,14 @@ class AutomationCoordinator(
   }
 
   fun setBackgroundEngineEnabled(enabled: Boolean) {
+    AutomationMonitorService.isEngineDesired = enabled
     val intent = Intent(context, AutomationMonitorService::class.java)
     if (enabled) {
       ContextCompat.startForegroundService(context, intent)
+      EngineResurrectionScheduler.schedulePeriodicKeepAlive(context)
     } else {
+      EngineResurrectionScheduler.cancelRestartAlarm(context)
+      EngineResurrectionScheduler.cancelPeriodicKeepAlive(context)
       context.stopService(intent)
     }
   }
@@ -318,6 +328,8 @@ class AutomationMonitorService : Service() {
 
   override fun onCreate() {
     super.onCreate()
+    isServiceRunning = true
+    isEngineDesired = true
     NotificationChannels.ensureCreated(this)
     BluetoothConnectionTracker.ensureInitialized(this)
 
@@ -349,9 +361,12 @@ class AutomationMonitorService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    isServiceRunning = true
+    isEngineDesired = true
     val container = (application as? HyperTaskApp)?.container
     NotificationChannels.ensureCreated(this)
     BluetoothConnectionTracker.ensureInitialized(this)
+    EngineResurrectionScheduler.schedulePeriodicKeepAlive(this)
 
     // Always call startForeground() inside onStartCommand with live routine count
     promoteToForeground(activeRoutineCount = lastNotifiedRoutineCount.coerceAtLeast(0))
@@ -452,20 +467,39 @@ class AutomationMonitorService : Service() {
       .setContentTitle(getString(R.string.engine_notification_title))
       .setContentText(contentText)
       .setOngoing(true)
+      .setAutoCancel(false)
       .setSilent(true)
       .setOnlyAlertOnce(true)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
-      .setPriority(NotificationCompat.PRIORITY_LOW)
+      .setPriority(NotificationCompat.PRIORITY_DEFAULT)
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
       .setContentIntent(pendingIntent)
       .build()
   }
 
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    super.onTaskRemoved(rootIntent)
+    if (isEngineDesired) {
+      EngineResurrectionScheduler.scheduleExactRestartAlarm(
+        applicationContext,
+        EngineResurrectionScheduler.RESTART_ALARM_DELAY_MS,
+      )
+      EngineResurrectionScheduler.schedulePeriodicKeepAlive(applicationContext)
+    }
+  }
+
   override fun onDestroy() {
+    isServiceRunning = false
     runCatching { unregisterReceiver(dynamicReceiver) }
     notificationObserverJob?.cancel()
     tickerJob?.cancel()
     scope.cancel()
+    if (isEngineDesired) {
+      EngineResurrectionScheduler.scheduleExactRestartAlarm(
+        applicationContext,
+        EngineResurrectionScheduler.RESTART_ALARM_DELAY_MS,
+      )
+    }
     super.onDestroy()
   }
 
@@ -475,6 +509,14 @@ class AutomationMonitorService : Service() {
     const val ENGINE_NOTIFICATION_ID = 7001
     const val WATCHDOG_INTERVAL_MS = 15_000L
     const val BLUETOOTH_STABILIZE_DELAY_MS = 500L
+
+    @Volatile
+    var isServiceRunning: Boolean = false
+      internal set
+
+    @Volatile
+    var isEngineDesired: Boolean = false
+      internal set
 
     fun isBluetoothLinkAction(action: String?): Boolean =
       action == BluetoothDevice.ACTION_ACL_CONNECTED ||

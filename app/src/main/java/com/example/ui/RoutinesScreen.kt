@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
@@ -156,11 +158,7 @@ fun RoutinesScreen(
               }
 
               Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                  stringResource(R.string.app_name),
-                  style = MaterialTheme.typography.headlineLarge,
-                  color = Color.White,
-                )
+                HomeBrandTitleRow()
                 Text(
                   stringResource(R.string.hero_subtitle),
                   style = MaterialTheme.typography.bodyMedium,
@@ -632,3 +630,29 @@ private fun RoutineCard(
     }
   }
 }
+
+@Composable
+private fun HomeBrandTitleRow(modifier: Modifier = Modifier) {
+  Row(
+    modifier = modifier,
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Image(
+      painter = painterResource(id = R.drawable.hypertask_icon_fg),
+      contentDescription = null,
+      contentScale = ContentScale.Crop,
+      modifier =
+        Modifier.size(28.dp)
+          .clip(CircleShape)
+          .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+          .testTag("home_brand_icon"),
+    )
+    Text(
+      text = stringResource(R.string.app_name),
+      style = MaterialTheme.typography.headlineLarge,
+      color = Color.White,
+    )
+  }
+}
+
